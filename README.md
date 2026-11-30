@@ -60,6 +60,32 @@ See `bench.py` for benchmark.
 | vLLM           | 133,966     | 98.37    | 1361.84               |
 | Nano-vLLM      | 133,966     | 93.41    | 1434.13               |
 
+### Qwen3.5 MoE W8A16 batch benchmark
+
+The text backend for `Jakemu/Qwen3.5-35B-A3B-int8-g128-mtp` uses one GPU, eager execution,
+and MTP off. It loads the published group-128 INT8 weights through `infer-opt`.
+Full-attention layers use paged KV. Gated DeltaNet layers keep convolution and recurrent
+state per active request. The report records the state-slot capacity and observed decode batch sizes.
+
+Use a CUDA environment with the project dependencies and `flash-linear-attention==0.6.0`.
+Point `PYTHONPATH` at this checkout and the `infer-opt` checkout at
+`1b10044b51af7dd3268fe7b527e5be525db72261`. From the nano-vLLM repository root, run:
+
+```bash
+export PYTHONPATH="$PWD:/path/to/infer-opt${PYTHONPATH:+:$PYTHONPATH}"
+export TORCH_COMPILE_DISABLE=1
+checkpoint=$(hf download Jakemu/Qwen3.5-35B-A3B-int8-g128-mtp \
+    --revision 331d7db90ac4b9768c3f4a7bcd64d3b29bb9d388)
+python benchmarks/a100/validate_qwen35.py --model "$checkpoint" --output validation.json &&
+python bench.py --engine nano-vllm --model "$checkpoint" --enforce-eager \
+    --max-num-seqs 256 --max-num-batched-tokens 2048 --repeat 3 --output benchmark.json
+```
+
+The validation run compares singleton and mixed-batch logits on the same forced token histories.
+The measured workload submits 256 requests, with 142,827 input tokens and 133,966 output tokens.
+On a Vast.ai A100 PCIe 80 GB the three trials delivered 889.45, 977.73 and 968.78 output tokens/s
+(median 968.78). The largest observed decode batch contained 256 requests.
+[Raw timings, environment and validation results](benchmarks/a100/qwen35-35b-a3b-int8-g128-mtp-off.json)
 
 ## Star History
 

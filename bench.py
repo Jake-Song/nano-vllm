@@ -3,19 +3,36 @@ import hashlib
 import json
 import os
 import subprocess
-from dataclasses import dataclass, field
+import sys
+from collections import Counter
+from dataclasses import asdict, dataclass, field
 from functools import partial
 from importlib.metadata import PackageNotFoundError, version
 from itertools import pairwise
 from math import isfinite
 from pathlib import Path
 from random import Random
-from statistics import fmean, quantiles
+from statistics import fmean, median, quantiles
 from threading import Thread
 from time import perf_counter
 
 
 VRAM_INTERVAL_MS = 100
+
+
+def register_vllm_qwen35_compile_model():
+    # The worker extension is a sibling of the benchmark fixtures. Spawned
+    # multiprocessing children inherit this import path and fresh registries.
+    path = str(Path(__file__).resolve().parent / "benchmarks" / "a100")
+    if path not in sys.path:
+        sys.path.insert(0, path)
+    import qwen35_compile_worker
+
+    return qwen35_compile_worker.Qwen35CompileWorker
+
+
+if __name__ == "__mp_main__" and os.environ.get("NANOVLLM_BENCH_QWEN35_COMPILE_MODEL") == "1":
+    register_vllm_qwen35_compile_model()
 
 
 @dataclass
@@ -38,6 +55,8 @@ class CacheUsage:
     capacity_blocks: int = 0
     block_tokens: int = 0
     peak_fraction: float | None = None
+    hybrid_groups: bool = False
+    group_capacity_tokens: int | None = None
 
     def observe(self, fraction):
         if self.peak_fraction is None or fraction > self.peak_fraction:
@@ -51,9 +70,9 @@ class CacheUsage:
             "peak_percent": 100 * self.peak_fraction,
             "peak_used_blocks": used_blocks,
             "capacity_blocks": self.capacity_blocks,
-            "block_tokens": self.block_tokens,
-            "peak_used_token_slots": used_blocks * self.block_tokens,
-            "capacity_token_slots": self.capacity_blocks * self.block_tokens,
+            "block_tokens": None if self.hybrid_groups else self.block_tokens,
+            "peak_used_token_slots": None if self.hybrid_groups else used_blocks * self.block_tokens,
+            "capacity_token_slots": self.group_capacity_tokens if self.hybrid_groups else self.capacity_blocks * self.block_tokens,
         }
 
 
@@ -104,7 +123,55 @@ def make_workload(num_seqs, input_lengths, output_lengths, seed):
     return prompts, lengths
 
 
-def time_nano_batch(engine, prompts, params, cache_usage):
+def graph_buckets(limit, preferred):
+    return sorted({size for size in (*preferred, limit) if 1 <= size <= limit})
+
+
+def graph_dispatch_rows(counter):
+    return [dict(phase=phase, mode=mode, real_tokens=real, padded_tokens=padded, steps=count)
+            for (phase, mode, real, padded), count in sorted(counter.items())]
+
+
+def source_digest(directory, files):
+    digest = hashlib.sha256()
+    for path in sorted(files):
+        digest.update(str(path.relative_to(directory)).encode() + b"\0")
+        digest.update(hashlib.sha256(path.read_bytes()).digest())
+    return digest.hexdigest()
+
+
+def hybrid_metadata(engine, model):
+    import infer_opt
+
+    config = engine.model_runner.config
+    root = Path(__file__).resolve().parent
+    infer_dir = Path(infer_opt.__file__).resolve().parent
+    checkpoint = Path(model)
+    manifest = checkpoint / "release_manifest.json"
+    commit = checkpoint / ".cache/huggingface/download/config.json.metadata"
+    revision = commit.read_text().splitlines()[0] if commit.is_file() else None
+    if checkpoint.parent.name == "snapshots":
+        revision = checkpoint.name
+    packages = {}
+    for name in ("flash-attn", "flash-linear-attention", "fla-core", "transformers", "triton"):
+        try:
+            packages[name] = version(name)
+        except PackageNotFoundError:
+            pass
+    return {
+        "model_id": json.loads(manifest.read_text()).get("repo") if manifest.exists() else None,
+        "model_revision": revision,
+        "mtp": False,
+        "enforce_eager": config.enforce_eager,
+        "state_slots": config.num_state_slots,
+        "state_bytes_per_slot": engine.model_runner.model.state_bytes_per_slot,
+        "packages": packages,
+        "nano_source_sha256": source_digest(root, [root / "bench.py", *(root / "nanovllm").rglob("*.py")]),
+        "infer_opt_source_sha256": source_digest(infer_dir, infer_dir.rglob("*.py")),
+    }
+
+
+def time_nano_batch(engine, prompts, params, cache_usage, decode_batches):
     timings = []
     pending = []
     block_manager = engine.scheduler.block_manager
@@ -117,8 +184,10 @@ def time_nano_batch(engine, prompts, params, cache_usage):
         timings.append(timing)
 
     while pending:
-        engine.step()
+        _, step_tokens = engine.step()
         now = perf_counter()
+        if step_tokens < 0:
+            decode_batches[-step_tokens] += 1
         cache_usage.observe(len(block_manager.used_block_ids) / cache_usage.capacity_blocks)
         remaining = []
         for seq, timing in pending:
@@ -130,7 +199,7 @@ def time_nano_batch(engine, prompts, params, cache_usage):
     return timings, perf_counter() - start
 
 
-def time_vllm_batch(engine, prompts, params):
+def time_vllm_batch(engine, prompts, params, decode_emissions):
     timings = {}
     start = perf_counter()
     for index, (prompt, sampling_params) in enumerate(zip(prompts, params)):
@@ -141,10 +210,65 @@ def time_vllm_batch(engine, prompts, params):
     while engine.has_unfinished_requests():
         outputs = engine.step()
         now = perf_counter()
+        decode_rows = 0
         for output in outputs:
             new_tokens = len(output.outputs[0].token_ids)
-            timings[output.request_id].record(now, new_tokens, output.finished)
+            timing = timings[output.request_id]
+            if timing.token_times and new_tokens:
+                decode_rows += 1
+            timing.record(now, new_tokens, output.finished)
+        if decode_rows:
+            decode_emissions[decode_rows] += 1
     return list(timings.values()), perf_counter() - start
+
+
+def check_vllm_reference(engine, fixture):
+    from vllm import SamplingParams
+    from vllm.sampling_params import RequestOutputKind
+
+    cases = json.loads(fixture.read_text())["cases"]
+    rows = []
+    pending = {i: 0 for i in range(len(cases))}
+    while pending:
+        requests = {}
+        for i, start in pending.items():
+            trace = cases[i]["reference_token_ids"]
+            ids = cases[i]["prompt_token_ids"] + trace[:start]
+            wanted = list(dict.fromkeys(trace[start:]))
+            params = SamplingParams(temperature=0, max_tokens=len(trace) - start,
+                                    ignore_eos=True, detokenize=False, logprobs=len(wanted),
+                                    logprob_token_ids=wanted, output_kind=RequestOutputKind.FINAL_ONLY)
+            key = f"reference-{i}-{start}"
+            engine.add_request(key, {"prompt_token_ids": ids}, params)
+            requests[key] = (i, start)
+        pending = {}
+        while engine.has_unfinished_requests():
+            for result in engine.step():
+                i, start = requests.pop(result.request_id)
+                trace = cases[i]["reference_token_ids"]
+                output = result.outputs[0]
+                if len(output.token_ids) != len(trace) - start:
+                    raise RuntimeError("Incomplete reference validation output")
+                for pos, (candidate, logp) in enumerate(zip(output.token_ids, output.logprobs, strict=True), start):
+                    expected = trace[pos]
+                    rows.append(dict(prompt=i, position=pos, reference_token=expected, candidate_token=candidate,
+                                     candidate_logprob_gap=logp[candidate].logprob - logp[expected].logprob))
+                    if candidate != expected:
+                        # Following positions must condition on the original reference continuation.
+                        if pos + 1 < len(trace):
+                            pending[i] = pos + 1
+                        break
+        if requests:
+            raise RuntimeError("Missing validation requests")
+    expected_rows = sum(len(case["reference_token_ids"]) for case in cases)
+    if len(rows) != expected_rows or not rows:
+        raise RuntimeError("Incomplete teacher-forced positions")
+    threshold = 1.0
+    return dict(positions=len(rows), top1_matches=sum(r["candidate_token"] == r["reference_token"] for r in rows),
+                max_candidate_logprob_gap=threshold, largest_candidate_logprob_gap=max(r["candidate_logprob_gap"] for r in rows),
+                passed=all(isfinite(r["candidate_logprob_gap"]) and -1e-5 <= r["candidate_logprob_gap"] <= threshold for r in rows),
+                reference_fixture_sha256=hashlib.sha256(fixture.read_bytes()).hexdigest(),
+                rows=sorted(rows, key=lambda r: (r["prompt"], r["position"])))
 
 
 def latency_stats(samples):
@@ -224,10 +348,14 @@ def print_trial(trial):
         flush=True,
     )
     kv = trial["kv_cache"]
+    if kv["peak_used_token_slots"] is None:
+        occupancy = f"({kv['peak_used_blocks']}/{kv['capacity_blocks']} physical blocks)"
+    else:
+        occupancy = f"({kv['peak_used_token_slots']}/{kv['capacity_token_slots']} token slots)"
     print(
         f"  Peak VRAM  {trial['peak_vram_mib']} MiB  "
         f"Peak KV cache  {kv['peak_percent']:.2f}% "
-        f"({kv['peak_used_token_slots']}/{kv['capacity_token_slots']} token slots)",
+        f"{occupancy}",
         flush=True,
     )
 
@@ -240,23 +368,43 @@ def main():
     parser.add_argument("--engine", choices=("nano-vllm", "vllm"), default="nano-vllm")
     parser.add_argument("--model", type=Path, default=Path("~/huggingface/Qwen3-0.6B"))
     parser.add_argument("--num-seqs", type=int, default=256)
+    parser.add_argument("--max-num-seqs", type=int, default=512, help="Maximum sequences scheduled per step")
+    parser.add_argument("--max-num-batched-tokens", type=int, default=16384, help="Prefill token budget per step")
+    parser.add_argument("--gpu-memory-utilization", type=float, default=0.9,
+                        help="GPU memory fraction used to size the engine's KV and recurrent state capacity.")
     parser.add_argument("--min-input-len", type=int, default=100)
     parser.add_argument("--max-input-len", type=int, default=1024)
     parser.add_argument("--min-output-len", type=int, default=100)
     parser.add_argument("--max-output-len", type=int, default=1024)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--repeat", type=int, default=1)
-    parser.add_argument("--enforce-eager", action="store_true")
+    execution = parser.add_mutually_exclusive_group()
+    execution.add_argument("--enforce-eager", action="store_true")
+    execution.add_argument("--compile-cudagraph", action="store_true",
+                           help="Enable model compilation and CUDA graph capture in both phases.")
+    parser.add_argument("--fused-dense-int8", action="store_true",
+                        help="Use fused W8A16 GEMMs on Qwen3.5 attention and GDN projections above 8 rows.")
     parser.add_argument("--slo-ttft-ms", type=float, default=2000)
     parser.add_argument("--slo-tpot-ms", type=float, default=50)
     parser.add_argument("--slo-e2e-ms", type=float)
     parser.add_argument("--output", type=Path, help="Write per-trial metrics and configuration as JSON.")
+    parser.add_argument("--qwen35-reference", type=Path,
+                        help="Check stock vLLM against an infer-opt teacher-forced token fixture before timing.")
+    parser.add_argument("--vllm-qwen35-model", choices=("auto", "compile-capable"), default="auto",
+                        help="Select vLLM's compile-capable Qwen3.5 implementation for a matched eager control.")
     args = parser.parse_args()
+    if args.fused_dense_int8 and args.engine != "nano-vllm":
+        parser.error("--fused-dense-int8 requires --engine nano-vllm")
+    if args.engine == "vllm" and args.compile_cudagraph:
+        # vLLM 0.34 auto-selects breakable graphs on Qwen3.5, which disables Inductor.
+        os.environ["VLLM_USE_BREAKABLE_CUDAGRAPH"] = "0"
 
     input_lengths = (args.min_input_len, args.max_input_len)
     output_lengths = (args.min_output_len, args.max_output_len)
-    if args.num_seqs < 1 or args.repeat < 1:
-        parser.error("--num-seqs and --repeat must be positive")
+    if min(args.num_seqs, args.repeat, args.max_num_seqs, args.max_num_batched_tokens) < 1:
+        parser.error("request, repeat and scheduler limits must be positive")
+    if not 0 < args.gpu_memory_utilization <= 1:
+        parser.error("--gpu-memory-utilization must be in (0, 1]")
     if any(lo < 1 or lo > hi for lo, hi in (input_lengths, output_lengths)):
         parser.error("token lengths must satisfy 1 <= min <= max")
     if sum((args.max_input_len, args.max_output_len)) > 4096:
@@ -278,27 +426,42 @@ def main():
         "CUDA_VISIBLE_DEVICES", "0"
     ).split(",")[0]
     model = str(args.model.expanduser().resolve())
+    stock_qwen35 = False
+    if args.engine == "vllm":
+        raw = json.loads((Path(model) / "config.json").read_text())
+        stock_qwen35 = "Qwen3_5MoeForCausalLM" in raw.get("architectures", [])
+    if args.qwen35_reference and not stock_qwen35:
+        parser.error("--qwen35-reference requires a repacked Qwen3_5MoeForCausalLM and --engine vllm")
+    if args.vllm_qwen35_model != "auto" and not stock_qwen35:
+        parser.error("--vllm-qwen35-model requires a repacked Qwen3_5MoeForCausalLM and --engine vllm")
+    use_compile_model = stock_qwen35 and (args.compile_cudagraph or args.vllm_qwen35_model == "compile-capable")
     engine_config = dict(
         enforce_eager=args.enforce_eager,
         tensor_parallel_size=1,
         max_model_len=4096,
-        max_num_batched_tokens=16384,
-        max_num_seqs=512,
-        gpu_memory_utilization=0.9,
+        max_num_batched_tokens=args.max_num_batched_tokens,
+        max_num_seqs=args.max_num_seqs,
+        gpu_memory_utilization=args.gpu_memory_utilization,
     )
     sampling_config = dict(temperature=0.6, ignore_eos=True)
     cache_usage = CacheUsage()
+    decode_batches = Counter()
+    graph_dispatch = Counter()
     torch.manual_seed(args.seed)
     print(f"Initializing {args.engine} on {device.name}", flush=True)
     with VramSampler(gpu_id) as init_vram:
         if args.engine == "nano-vllm":
             from nanovllm import LLM, SamplingParams
 
+            if args.compile_cudagraph:
+                engine_config["compile_cudagraph"] = True
+            if args.fused_dense_int8:
+                engine_config["fused_dense_int8"] = True
             engine = LLM(model, **engine_config)
             block_manager = engine.scheduler.block_manager
             cache_usage.capacity_blocks = len(block_manager.blocks)
             cache_usage.block_tokens = block_manager.block_size
-            run_batch = partial(time_nano_batch, cache_usage=cache_usage)
+            run_batch = partial(time_nano_batch, cache_usage=cache_usage, decode_batches=decode_batches)
             sampling_options = {}
         else:
             from vllm import EngineArgs, LLMEngine, SamplingParams
@@ -313,15 +476,43 @@ def main():
                 def record(self, scheduler_stats, iteration_stats, mm_cache_stats=None, engine_idx=0):
                     if scheduler_stats is not None:
                         self.cache_usage.observe(scheduler_stats.kv_cache_usage)
+                        if args.compile_cudagraph and (graph := scheduler_stats.cudagraph_stats) is not None:
+                            mode = graph.runtime_mode.split(".")[-1].upper()
+                            if (iteration_stats and iteration_stats.num_prompt_tokens) or graph.num_unpadded_tokens > args.max_num_seqs:
+                                phase = "prefill_or_mixed"
+                            elif mode == "FULL":
+                                # FULL_AND_PIECEWISE reserves full graphs for uniform decode.
+                                phase = "decode"
+                            else:
+                                phase = "unclassified"
+                            graph_dispatch[(phase, mode, graph.num_unpadded_tokens, graph.num_padded_tokens)] += 1
 
                 def log_engine_initialized(self):
                     pass
 
+            vllm_options = dict(enable_prefix_caching=not stock_qwen35)
+            if stock_qwen35:
+                vllm_options.update(mamba_cache_dtype="bfloat16", mamba_ssm_cache_dtype="float32")
+            if use_compile_model:
+                os.environ["NANOVLLM_BENCH_QWEN35_COMPILE_MODEL"] = "1"
+                extension = register_vllm_qwen35_compile_model()
+                vllm_options["worker_extension_cls"] = f"{extension.__module__}.{extension.__name__}"
+            if args.compile_cudagraph:
+                vllm_options.update(
+                    cudagraph_metrics=True,
+                    compilation_config=dict(
+                        mode=3, backend="inductor", cudagraph_mode="FULL_AND_PIECEWISE",
+                        prefill_cudagraph_capture_token_sizes=graph_buckets(
+                            args.max_num_batched_tokens, (16, 64, 128, 256, 512, 768, 1024, 1280, 1536, 1792, 2048)),
+                        decode_cudagraph_capture_request_sizes=graph_buckets(
+                            min(args.max_num_seqs, args.max_num_batched_tokens), (1, 2, 4, 8, 16, *range(32, 257, 16))),
+                    ),
+                )
             engine = LLMEngine.from_engine_args(
                 EngineArgs(
                     model=model, **engine_config, dtype="auto", seed=args.seed,
                     generation_config="vllm", disable_log_stats=False,
-                    enable_prefix_caching=True, enable_chunked_prefill=True, stream_interval=1,
+                    enable_chunked_prefill=True, stream_interval=1, **vllm_options,
                 ),
                 usage_context=UsageContext.LLM_CLASS,
                 stat_loggers=[CacheStatLogger],
@@ -332,7 +523,10 @@ def main():
             # The vLLM usage fraction excludes the reserved null block.
             cache_usage.capacity_blocks = config.num_gpu_blocks - 1
             cache_usage.block_tokens = config.block_size
-            run_batch = time_vllm_batch
+            cache_usage.hybrid_groups = stock_qwen35
+            if stock_qwen35:
+                cache_usage.group_capacity_tokens = config.kv_cache_size_tokens
+            run_batch = partial(time_vllm_batch, decode_emissions=decode_batches)
             sampling_options = dict(output_kind=RequestOutputKind.DELTA, detokenize=False)
 
     prompts, lengths = make_workload(args.num_seqs, input_lengths, output_lengths, args.seed)
@@ -346,6 +540,7 @@ def main():
         "engine_version": engine_version,
         "model": model,
         "gpu": device.name,
+        "gpu_memory_bytes": device.total_memory,
         "torch": torch.__version__,
         "cuda": torch.version.cuda,
         "vram_sample_interval_ms": VRAM_INTERVAL_MS,
@@ -363,6 +558,61 @@ def main():
         "slo_ms": slo_ms,
         "trials": [],
     }
+    if args.engine == "nano-vllm" and engine.model_runner.config.is_qwen35_moe:
+        report["qwen35_moe"] = hybrid_metadata(engine, model)
+        report["engine_config"]["enforce_eager"] = engine.model_runner.config.enforce_eager
+    if stock_qwen35:
+        model_config = engine.vllm_config.model_config
+        dtype = str(model_config.dtype).removeprefix("torch.")
+        report["qwen35_moe"] = dict(architecture="Qwen3_5MoeForCausalLM",
+                                    quantization=model_config.quantization, dtype=dtype,
+                                    kv_cache_dtype=dtype if config.cache_dtype == "auto" else config.cache_dtype,
+                                    mamba_cache_dtype=config.mamba_cache_dtype,
+                                    mamba_ssm_cache_dtype=config.mamba_ssm_cache_dtype,
+                                    mtp=engine.vllm_config.speculative_config is not None,
+                                    enable_prefix_caching=config.enable_prefix_caching,
+                                    kv_cache_max_concurrency=config.kv_cache_max_concurrency)
+    if args.compile_cudagraph and args.engine == "vllm":
+        compiled = engine.vllm_config.compilation_config
+        if compiled.mode.name != "VLLM_COMPILE" or compiled.backend != "inductor" or compiled.use_breakable_cudagraph:
+            raise RuntimeError(f"vLLM resolved --compile-cudagraph to {compiled.mode.name} "
+                               f"with backend={compiled.backend}, breakable={compiled.use_breakable_cudagraph}")
+        report["compiled_execution"] = dict(
+            compilation_mode=compiled.mode.name, backend=compiled.backend,
+            cudagraph_mode=compiled.cudagraph_mode.name,
+            use_breakable_cudagraph=compiled.use_breakable_cudagraph,
+            prefill_capture_token_sizes=compiled.prefill_cudagraph_capture_token_sizes,
+            decode_capture_request_sizes=compiled.decode_cudagraph_capture_request_sizes,
+            worker_compiler_pass_matches=engine.collective_rpc("get_compilation_match_table"),
+        )
+        if hasattr(engine, "model_executor"):
+            from vllm.compilation.counter import compilation_counter
+            report["compiled_execution"]["driver_compilation_counter"] = asdict(compilation_counter)
+    if use_compile_model:
+        workers = engine.collective_rpc("benchmark_qwen35_model_info")
+        if not workers:
+            raise RuntimeError("No worker returned its Qwen3.5 model class")
+        report["qwen35_moe"]["vllm_model_class"] = workers[0]["model_class"]
+        report["qwen35_moe"]["vllm_backbone_class"] = workers[0]["backbone_class"]
+        if args.compile_cudagraph:
+            counters = [worker["compilation_counter"] for worker in workers]
+            for counter in counters:
+                artifacts = sum(counter[k] for k in ("num_inductor_compiles", "num_compiled_artifacts_loaded",
+                                                      "num_aot_artifacts_loaded"))
+                if not counter["num_models_seen"] or not artifacts:
+                    raise RuntimeError(f"vLLM worker did not compile or load an Inductor model: {counter}")
+            report["compiled_execution"]["worker_compilation_counters"] = counters
+    if args.qwen35_reference:
+        graph_dispatch.clear()
+        validation = check_vllm_reference(engine, args.qwen35_reference)
+        if args.compile_cudagraph:
+            validation["graph_dispatch"] = graph_dispatch_rows(graph_dispatch)
+        report["numerical_validation"] = validation
+        print(f"Teacher-forced top-1 matches {validation['top1_matches']}/{validation['positions']}", flush=True)
+        if not validation["passed"]:
+            if args.output:
+                args.output.write_text(json.dumps(report, indent=2) + "\n")
+            raise RuntimeError("Qwen3.5 token validation exceeded the log-probability tolerance")
 
     def parameters(output_token_counts):
         return [
@@ -385,8 +635,14 @@ def main():
     for index in range(1, args.repeat + 1):
         if args.engine == "nano-vllm":
             engine.scheduler.block_manager.hash_to_block_id.clear()
-        elif not engine.reset_prefix_cache():
+        elif not stock_qwen35 and not engine.reset_prefix_cache():
             raise RuntimeError("Failed to reset prefix cache between trials")
+        decode_batches.clear()
+        graph_dispatch.clear()
+        if args.compile_cudagraph and args.engine == "nano-vllm":
+            graph_before = engine.model_runner.model.graph_stats()
+        if args.fused_dense_int8:
+            dense_before = engine.model_runner.model.dense_int8_stats()
         cache_usage.peak_fraction = None
         print(f"Measuring trial {index}/{args.repeat}", flush=True)
         with VramSampler(gpu_id) as vram:
@@ -398,7 +654,30 @@ def main():
             "vram_samples": vram.samples,
             "kv_cache": cache_usage.stats(),
         }
+        if args.engine == "nano-vllm":
+            trial["decode_steps_by_batch_size"] = dict(sorted(decode_batches.items()))
+            if args.fused_dense_int8:
+                dense_after = engine.model_runner.model.dense_int8_stats()
+                report["dense_int8"] = {key: value for key, value in dense_after.items()
+                                        if key not in ("prefill", "decode")}
+                trial["dense_int8_usage"] = {
+                    phase: {key: value - dense_before[phase][key] for key, value in dense_after[phase].items()}
+                    for phase in ("prefill", "decode")
+                }
+            if args.compile_cudagraph:
+                graph_after = engine.model_runner.model.graph_stats()
+                report["compiled_execution"] = {**graph_after, **engine.model_runner.model_compilation}
+                trial["compiled_graph_usage"] = {
+                    phase: {key: graph_after[phase][key] - graph_before[phase][key]
+                            for key in ("calls", "replays", "real_rows", "graph_rows")}
+                    for phase in ("prefill", "decode")
+                }
+        else:
+            trial["engine_steps_by_requests_emitting_subsequent_tokens"] = dict(sorted(decode_batches.items()))
+            if args.compile_cudagraph:
+                trial["graph_dispatch"] = graph_dispatch_rows(graph_dispatch)
         report["trials"].append(trial)
+        report["median_output_tokens_per_second"] = median(t["output_tokens_per_second"] for t in report["trials"])
         print_trial(trial)
         if args.output:
             args.output.write_text(json.dumps(report, indent=2) + "\n")

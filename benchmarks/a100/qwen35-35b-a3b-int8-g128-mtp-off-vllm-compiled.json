@@ -1,0 +1,5999 @@
+{
+  "engine": "vllm",
+  "engine_version": "0.34.0",
+  "model": "/workspace/graph-comp/repacked",
+  "gpu": "NVIDIA A100 80GB PCIe",
+  "gpu_memory_bytes": 85125496832,
+  "torch": "2.14.0+cu130",
+  "cuda": "13.0",
+  "vram_sample_interval_ms": 100,
+  "initialization_peak_vram_mib": 72263,
+  "engine_config": {
+    "enforce_eager": false,
+    "tensor_parallel_size": 1,
+    "max_model_len": 4096,
+    "max_num_batched_tokens": 2048,
+    "max_num_seqs": 256,
+    "gpu_memory_utilization": 0.9
+  },
+  "request_config": {
+    "num_seqs": 256,
+    "input_lengths": [
+      100,
+      1024
+    ],
+    "output_lengths": [
+      100,
+      1024
+    ],
+    "seed": 0,
+    "temperature": 0.6,
+    "ignore_eos": true
+  },
+  "workload_sha256": "199c6f016a1bff739fe399ef430e2e67b723ccc922222a34259e5aaa10a10243",
+  "timing_boundary": "submission and token IDs observed after each engine step",
+  "slo_ms": {
+    "ttft": 2000,
+    "tpot": 50
+  },
+  "trials": [
+    {
+      "trial": 1,
+      "seconds": 45.84063737804536,
+      "requests": 256,
+      "input_tokens": 142827,
+      "output_tokens": 133966,
+      "requests_per_second": 5.584564583794533,
+      "output_tokens_per_second": 2922.428824346166,
+      "total_tokens_per_second": 6038.157753290001,
+      "slo_goodput_requests_per_second": 0.21814705405447396,
+      "requests_meeting_slo": 10,
+      "slo_pass_percent": 3.90625,
+      "latency_ms": {
+        "ttft": {
+          "samples": 256,
+          "mean": 5243.289055446439,
+          "p50": 5111.9712725048885,
+          "p95": 10462.279104016488,
+          "p99": 11139.455999463098
+        },
+        "itl": {
+          "samples": 133710,
+          "mean": 50.65766238516239,
+          "p50": 46.09072592575103,
+          "p95": 150.69776808377355,
+          "p99": 167.30938397813588
+        },
+        "tpot": {
+          "samples": 256,
+          "mean": 57.062291222708,
+          "p50": 53.21006198991587,
+          "p95": 86.18629082605985,
+          "p99": 104.28655488010227
+        },
+        "e2e": {
+          "samples": 256,
+          "mean": 31702.023577009186,
+          "p50": 32449.449245003052,
+          "p95": 45146.02481923066,
+          "p99": 45532.05374722602
+        }
+      },
+      "peak_vram_mib": 80641,
+      "vram_samples": 457,
+      "kv_cache": {
+        "peak_percent": 64.83931947069944,
+        "peak_used_blocks": 1029,
+        "capacity_blocks": 1587,
+        "block_tokens": null,
+        "peak_used_token_slots": null,
+        "capacity_token_slots": 929206
+      },
+      "engine_steps_by_requests_emitting_subsequent_tokens": {
+        "1": 30,
+        "2": 13,
+        "3": 5,
+        "4": 3,
+        "5": 4,
+        "6": 3,
+        "7": 2,
+        "8": 2,
+        "9": 4,
+        "10": 2,
+        "11": 19,
+        "13": 1,
+        "14": 4,
+        "15": 3,
+        "16": 5,
+        "17": 5,
+        "18": 4,
+        "19": 6,
+        "21": 2,
+        "22": 1,
+        "23": 2,
+        "24": 2,
+        "25": 6,
+        "26": 5,
+        "27": 3,
+        "28": 6,
+        "29": 1,
+        "30": 5,
+        "31": 3,
+        "32": 14,
+        "33": 2,
+        "34": 5,
+        "35": 1,
+        "36": 3,
+        "37": 2,
+        "38": 4,
+        "40": 2,
+        "41": 10,
+        "42": 4,
+        "43": 7,
+        "44": 11,
+        "46": 6,
+        "47": 4,
+        "49": 7,
+        "50": 5,
+        "52": 1,
+        "53": 11,
+        "54": 1,
+        "55": 7,
+        "56": 5,
+        "57": 4,
+        "58": 1,
+        "59": 29,
+        "60": 1,
+        "61": 13,
+        "62": 1,
+        "63": 2,
+        "64": 2,
+        "66": 2,
+        "67": 1,
+        "68": 3,
+        "69": 20,
+        "70": 1,
+        "71": 14,
+        "72": 2,
+        "73": 2,
+        "74": 12,
+        "75": 2,
+        "76": 7,
+        "77": 4,
+        "78": 4,
+        "79": 3,
+        "80": 2,
+        "82": 3,
+        "83": 4,
+        "84": 1,
+        "85": 18,
+        "86": 5,
+        "87": 2,
+        "88": 7,
+        "90": 5,
+        "91": 14,
+        "92": 5,
+        "93": 15,
+        "94": 2,
+        "95": 3,
+        "96": 2,
+        "97": 3,
+        "99": 4,
+        "100": 5,
+        "101": 1,
+        "103": 12,
+        "104": 4,
+        "105": 8,
+        "106": 10,
+        "107": 5,
+        "108": 7,
+        "109": 4,
+        "110": 4,
+        "111": 3,
+        "112": 4,
+        "113": 9,
+        "114": 4,
+        "115": 2,
+        "116": 2,
+        "117": 2,
+        "118": 2,
+        "119": 2,
+        "120": 1,
+        "121": 4,
+        "122": 3,
+        "123": 4,
+        "124": 2,
+        "125": 3,
+        "126": 4,
+        "127": 2,
+        "128": 1,
+        "129": 7,
+        "130": 3,
+        "133": 1,
+        "134": 4,
+        "135": 2,
+        "136": 5,
+        "137": 10,
+        "138": 8,
+        "139": 2,
+        "140": 15,
+        "141": 4,
+        "143": 3,
+        "144": 2,
+        "145": 1,
+        "146": 2,
+        "147": 3,
+        "148": 6,
+        "150": 1,
+        "151": 7,
+        "152": 18,
+        "153": 4,
+        "154": 2,
+        "155": 6,
+        "156": 3,
+        "157": 3,
+        "158": 8,
+        "159": 5,
+        "160": 4,
+        "161": 2,
+        "162": 3,
+        "163": 1,
+        "164": 2,
+        "165": 2,
+        "166": 1,
+        "167": 2,
+        "168": 1,
+        "169": 4,
+        "170": 7,
+        "171": 2,
+        "172": 1,
+        "173": 1,
+        "174": 5,
+        "175": 4,
+        "176": 1,
+        "177": 5,
+        "179": 5,
+        "180": 5,
+        "181": 2,
+        "182": 2,
+        "183": 1,
+        "184": 1,
+        "185": 4,
+        "186": 7,
+        "187": 2,
+        "188": 5,
+        "189": 4,
+        "190": 6,
+        "191": 5,
+        "192": 4,
+        "193": 7,
+        "194": 1,
+        "195": 5,
+        "196": 1,
+        "197": 1,
+        "198": 5,
+        "199": 7,
+        "200": 4,
+        "202": 5,
+        "204": 1,
+        "206": 1,
+        "207": 3,
+        "208": 2,
+        "209": 5,
+        "210": 7,
+        "211": 3,
+        "212": 1,
+        "213": 4,
+        "214": 1,
+        "215": 9,
+        "216": 16,
+        "217": 1,
+        "218": 3,
+        "219": 4,
+        "220": 2,
+        "221": 1,
+        "222": 4,
+        "223": 6,
+        "224": 2,
+        "225": 3,
+        "226": 3,
+        "227": 5,
+        "229": 4,
+        "230": 1,
+        "231": 1,
+        "232": 3,
+        "233": 2,
+        "234": 1,
+        "235": 2,
+        "236": 1,
+        "237": 3,
+        "238": 6,
+        "240": 1,
+        "241": 4,
+        "242": 5,
+        "243": 8,
+        "244": 2,
+        "245": 1,
+        "246": 4,
+        "247": 7,
+        "248": 1,
+        "249": 4,
+        "250": 3,
+        "251": 7,
+        "252": 4,
+        "253": 9,
+        "254": 7,
+        "255": 11,
+        "256": 33
+      },
+      "graph_dispatch": [
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 1,
+          "padded_tokens": 1,
+          "steps": 30
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 2,
+          "padded_tokens": 2,
+          "steps": 12
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 3,
+          "padded_tokens": 4,
+          "steps": 5
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 4,
+          "padded_tokens": 4,
+          "steps": 3
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 5,
+          "padded_tokens": 8,
+          "steps": 4
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 6,
+          "padded_tokens": 8,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 7,
+          "padded_tokens": 8,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 8,
+          "padded_tokens": 8,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 9,
+          "padded_tokens": 16,
+          "steps": 4
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 10,
+          "padded_tokens": 16,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 11,
+          "padded_tokens": 16,
+          "steps": 18
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 13,
+          "padded_tokens": 16,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 14,
+          "padded_tokens": 16,
+          "steps": 3
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 15,
+          "padded_tokens": 16,
+          "steps": 3
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 16,
+          "padded_tokens": 16,
+          "steps": 5
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 17,
+          "padded_tokens": 32,
+          "steps": 5
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 18,
+          "padded_tokens": 32,
+          "steps": 4
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 19,
+          "padded_tokens": 32,
+          "steps": 5
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 21,
+          "padded_tokens": 32,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 22,
+          "padded_tokens": 32,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 23,
+          "padded_tokens": 32,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 24,
+          "padded_tokens": 32,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 25,
+          "padded_tokens": 32,
+          "steps": 5
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 26,
+          "padded_tokens": 32,
+          "steps": 5
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 27,
+          "padded_tokens": 32,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 28,
+          "padded_tokens": 32,
+          "steps": 6
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 29,
+          "padded_tokens": 32,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 30,
+          "padded_tokens": 32,
+          "steps": 5
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 31,
+          "padded_tokens": 32,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 32,
+          "padded_tokens": 32,
+          "steps": 14
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 33,
+          "padded_tokens": 48,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 34,
+          "padded_tokens": 48,
+          "steps": 4
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 35,
+          "padded_tokens": 48,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 36,
+          "padded_tokens": 48,
+          "steps": 3
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 37,
+          "padded_tokens": 48,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 38,
+          "padded_tokens": 48,
+          "steps": 4
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 40,
+          "padded_tokens": 48,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 41,
+          "padded_tokens": 48,
+          "steps": 9
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 42,
+          "padded_tokens": 48,
+          "steps": 4
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 43,
+          "padded_tokens": 48,
+          "steps": 7
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 44,
+          "padded_tokens": 48,
+          "steps": 11
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 46,
+          "padded_tokens": 48,
+          "steps": 5
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 47,
+          "padded_tokens": 48,
+          "steps": 4
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 49,
+          "padded_tokens": 64,
+          "steps": 6
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 50,
+          "padded_tokens": 64,
+          "steps": 5
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 52,
+          "padded_tokens": 64,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 53,
+          "padded_tokens": 64,
+          "steps": 10
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 54,
+          "padded_tokens": 64,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 55,
+          "padded_tokens": 64,
+          "steps": 7
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 56,
+          "padded_tokens": 64,
+          "steps": 4
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 57,
+          "padded_tokens": 64,
+          "steps": 4
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 58,
+          "padded_tokens": 64,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 59,
+          "padded_tokens": 64,
+          "steps": 29
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 60,
+          "padded_tokens": 64,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 61,
+          "padded_tokens": 64,
+          "steps": 12
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 62,
+          "padded_tokens": 64,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 63,
+          "padded_tokens": 64,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 64,
+          "padded_tokens": 64,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 66,
+          "padded_tokens": 80,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 67,
+          "padded_tokens": 80,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 68,
+          "padded_tokens": 80,
+          "steps": 3
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 69,
+          "padded_tokens": 80,
+          "steps": 20
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 71,
+          "padded_tokens": 80,
+          "steps": 14
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 72,
+          "padded_tokens": 80,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 73,
+          "padded_tokens": 80,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 74,
+          "padded_tokens": 80,
+          "steps": 12
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 75,
+          "padded_tokens": 80,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 76,
+          "padded_tokens": 80,
+          "steps": 7
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 77,
+          "padded_tokens": 80,
+          "steps": 4
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 78,
+          "padded_tokens": 80,
+          "steps": 3
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 79,
+          "padded_tokens": 80,
+          "steps": 3
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 80,
+          "padded_tokens": 80,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 82,
+          "padded_tokens": 96,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 83,
+          "padded_tokens": 96,
+          "steps": 4
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 84,
+          "padded_tokens": 96,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 85,
+          "padded_tokens": 96,
+          "steps": 18
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 86,
+          "padded_tokens": 96,
+          "steps": 4
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 87,
+          "padded_tokens": 96,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 88,
+          "padded_tokens": 96,
+          "steps": 6
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 90,
+          "padded_tokens": 96,
+          "steps": 5
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 91,
+          "padded_tokens": 96,
+          "steps": 13
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 92,
+          "padded_tokens": 96,
+          "steps": 5
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 93,
+          "padded_tokens": 96,
+          "steps": 15
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 94,
+          "padded_tokens": 96,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 95,
+          "padded_tokens": 96,
+          "steps": 3
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 96,
+          "padded_tokens": 96,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 97,
+          "padded_tokens": 112,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 99,
+          "padded_tokens": 112,
+          "steps": 4
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 100,
+          "padded_tokens": 112,
+          "steps": 4
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 101,
+          "padded_tokens": 112,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 103,
+          "padded_tokens": 112,
+          "steps": 12
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 104,
+          "padded_tokens": 112,
+          "steps": 3
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 105,
+          "padded_tokens": 112,
+          "steps": 8
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 106,
+          "padded_tokens": 112,
+          "steps": 10
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 107,
+          "padded_tokens": 112,
+          "steps": 5
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 108,
+          "padded_tokens": 112,
+          "steps": 6
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 109,
+          "padded_tokens": 112,
+          "steps": 4
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 110,
+          "padded_tokens": 112,
+          "steps": 4
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 111,
+          "padded_tokens": 112,
+          "steps": 3
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 112,
+          "padded_tokens": 112,
+          "steps": 3
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 113,
+          "padded_tokens": 128,
+          "steps": 9
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 114,
+          "padded_tokens": 128,
+          "steps": 3
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 115,
+          "padded_tokens": 128,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 116,
+          "padded_tokens": 128,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 117,
+          "padded_tokens": 128,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 118,
+          "padded_tokens": 128,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 119,
+          "padded_tokens": 128,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 120,
+          "padded_tokens": 128,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 121,
+          "padded_tokens": 128,
+          "steps": 4
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 122,
+          "padded_tokens": 128,
+          "steps": 3
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 123,
+          "padded_tokens": 128,
+          "steps": 3
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 124,
+          "padded_tokens": 128,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 125,
+          "padded_tokens": 128,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 126,
+          "padded_tokens": 128,
+          "steps": 4
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 127,
+          "padded_tokens": 128,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 129,
+          "padded_tokens": 144,
+          "steps": 7
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 130,
+          "padded_tokens": 144,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 133,
+          "padded_tokens": 144,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 134,
+          "padded_tokens": 144,
+          "steps": 4
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 135,
+          "padded_tokens": 144,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 136,
+          "padded_tokens": 144,
+          "steps": 5
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 137,
+          "padded_tokens": 144,
+          "steps": 10
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 138,
+          "padded_tokens": 144,
+          "steps": 7
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 139,
+          "padded_tokens": 144,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 140,
+          "padded_tokens": 144,
+          "steps": 14
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 141,
+          "padded_tokens": 144,
+          "steps": 4
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 143,
+          "padded_tokens": 144,
+          "steps": 3
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 144,
+          "padded_tokens": 144,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 146,
+          "padded_tokens": 160,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 147,
+          "padded_tokens": 160,
+          "steps": 3
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 148,
+          "padded_tokens": 160,
+          "steps": 6
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 151,
+          "padded_tokens": 160,
+          "steps": 7
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 152,
+          "padded_tokens": 160,
+          "steps": 18
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 153,
+          "padded_tokens": 160,
+          "steps": 3
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 154,
+          "padded_tokens": 160,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 155,
+          "padded_tokens": 160,
+          "steps": 6
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 156,
+          "padded_tokens": 160,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 157,
+          "padded_tokens": 160,
+          "steps": 3
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 158,
+          "padded_tokens": 160,
+          "steps": 8
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 159,
+          "padded_tokens": 160,
+          "steps": 4
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 160,
+          "padded_tokens": 160,
+          "steps": 4
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 161,
+          "padded_tokens": 176,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 162,
+          "padded_tokens": 176,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 163,
+          "padded_tokens": 176,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 164,
+          "padded_tokens": 176,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 165,
+          "padded_tokens": 176,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 166,
+          "padded_tokens": 176,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 167,
+          "padded_tokens": 176,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 169,
+          "padded_tokens": 176,
+          "steps": 4
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 170,
+          "padded_tokens": 176,
+          "steps": 7
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 171,
+          "padded_tokens": 176,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 172,
+          "padded_tokens": 176,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 174,
+          "padded_tokens": 176,
+          "steps": 5
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 175,
+          "padded_tokens": 176,
+          "steps": 4
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 176,
+          "padded_tokens": 176,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 177,
+          "padded_tokens": 192,
+          "steps": 4
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 179,
+          "padded_tokens": 192,
+          "steps": 5
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 180,
+          "padded_tokens": 192,
+          "steps": 5
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 181,
+          "padded_tokens": 192,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 182,
+          "padded_tokens": 192,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 183,
+          "padded_tokens": 192,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 184,
+          "padded_tokens": 192,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 185,
+          "padded_tokens": 192,
+          "steps": 3
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 186,
+          "padded_tokens": 192,
+          "steps": 7
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 187,
+          "padded_tokens": 192,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 188,
+          "padded_tokens": 192,
+          "steps": 5
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 189,
+          "padded_tokens": 192,
+          "steps": 3
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 190,
+          "padded_tokens": 192,
+          "steps": 6
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 191,
+          "padded_tokens": 192,
+          "steps": 5
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 192,
+          "padded_tokens": 192,
+          "steps": 4
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 193,
+          "padded_tokens": 208,
+          "steps": 6
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 194,
+          "padded_tokens": 208,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 195,
+          "padded_tokens": 208,
+          "steps": 5
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 197,
+          "padded_tokens": 208,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 198,
+          "padded_tokens": 208,
+          "steps": 5
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 199,
+          "padded_tokens": 208,
+          "steps": 6
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 200,
+          "padded_tokens": 208,
+          "steps": 4
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 202,
+          "padded_tokens": 208,
+          "steps": 4
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 204,
+          "padded_tokens": 208,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 207,
+          "padded_tokens": 208,
+          "steps": 3
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 208,
+          "padded_tokens": 208,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 209,
+          "padded_tokens": 224,
+          "steps": 5
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 210,
+          "padded_tokens": 224,
+          "steps": 6
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 211,
+          "padded_tokens": 224,
+          "steps": 3
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 212,
+          "padded_tokens": 224,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 213,
+          "padded_tokens": 224,
+          "steps": 3
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 214,
+          "padded_tokens": 224,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 215,
+          "padded_tokens": 224,
+          "steps": 9
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 216,
+          "padded_tokens": 224,
+          "steps": 15
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 217,
+          "padded_tokens": 224,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 218,
+          "padded_tokens": 224,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 219,
+          "padded_tokens": 224,
+          "steps": 4
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 220,
+          "padded_tokens": 224,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 221,
+          "padded_tokens": 224,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 222,
+          "padded_tokens": 224,
+          "steps": 3
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 223,
+          "padded_tokens": 224,
+          "steps": 6
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 224,
+          "padded_tokens": 224,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 225,
+          "padded_tokens": 240,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 226,
+          "padded_tokens": 240,
+          "steps": 3
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 227,
+          "padded_tokens": 240,
+          "steps": 5
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 229,
+          "padded_tokens": 240,
+          "steps": 3
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 230,
+          "padded_tokens": 240,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 231,
+          "padded_tokens": 240,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 232,
+          "padded_tokens": 240,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 233,
+          "padded_tokens": 240,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 234,
+          "padded_tokens": 240,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 235,
+          "padded_tokens": 240,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 236,
+          "padded_tokens": 240,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 237,
+          "padded_tokens": 240,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 238,
+          "padded_tokens": 240,
+          "steps": 6
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 241,
+          "padded_tokens": 256,
+          "steps": 4
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 242,
+          "padded_tokens": 256,
+          "steps": 5
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 243,
+          "padded_tokens": 256,
+          "steps": 8
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 244,
+          "padded_tokens": 256,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 245,
+          "padded_tokens": 256,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 246,
+          "padded_tokens": 256,
+          "steps": 3
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 247,
+          "padded_tokens": 256,
+          "steps": 7
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 248,
+          "padded_tokens": 256,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 249,
+          "padded_tokens": 256,
+          "steps": 3
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 250,
+          "padded_tokens": 256,
+          "steps": 3
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 251,
+          "padded_tokens": 256,
+          "steps": 6
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 252,
+          "padded_tokens": 256,
+          "steps": 4
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 253,
+          "padded_tokens": 256,
+          "steps": 9
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 254,
+          "padded_tokens": 256,
+          "steps": 6
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 255,
+          "padded_tokens": 256,
+          "steps": 11
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 256,
+          "padded_tokens": 256,
+          "steps": 33
+        },
+        {
+          "phase": "prefill_or_mixed",
+          "mode": "PIECEWISE",
+          "real_tokens": 1130,
+          "padded_tokens": 1280,
+          "steps": 1
+        },
+        {
+          "phase": "prefill_or_mixed",
+          "mode": "PIECEWISE",
+          "real_tokens": 2048,
+          "padded_tokens": 2048,
+          "steps": 74
+        }
+      ]
+    },
+    {
+      "trial": 2,
+      "seconds": 46.315579154063016,
+      "requests": 256,
+      "input_tokens": 142827,
+      "output_tokens": 133966,
+      "requests_per_second": 5.527297826686952,
+      "output_tokens_per_second": 2892.4608619138444,
+      "total_tokens_per_second": 5976.239638055318,
+      "slo_goodput_requests_per_second": 0.19431906421946316,
+      "requests_meeting_slo": 9,
+      "slo_pass_percent": 3.515625,
+      "latency_ms": {
+        "ttft": {
+          "samples": 256,
+          "mean": 5307.41937972698,
+          "p50": 5185.032470501028,
+          "p95": 10555.055015196558,
+          "p99": 11232.171576010296
+        },
+        "itl": {
+          "samples": 133710,
+          "mean": 51.03802415819695,
+          "p50": 46.23894300311804,
+          "p95": 153.9827659726143,
+          "p99": 168.4431560570374
+        },
+        "tpot": {
+          "samples": 256,
+          "mean": 57.45000159990647,
+          "p50": 53.536171580498895,
+          "p95": 86.74442674782087,
+          "p99": 104.9041599970067
+        },
+        "e2e": {
+          "samples": 256,
+          "mean": 31964.81863829149,
+          "p50": 32687.929887440987,
+          "p95": 45628.82995622931,
+          "p99": 46020.66124062403
+        }
+      },
+      "peak_vram_mib": 73811,
+      "vram_samples": 462,
+      "kv_cache": {
+        "peak_percent": 64.83931947069944,
+        "peak_used_blocks": 1029,
+        "capacity_blocks": 1587,
+        "block_tokens": null,
+        "peak_used_token_slots": null,
+        "capacity_token_slots": 929206
+      },
+      "engine_steps_by_requests_emitting_subsequent_tokens": {
+        "1": 30,
+        "2": 13,
+        "3": 5,
+        "4": 3,
+        "5": 4,
+        "6": 3,
+        "7": 2,
+        "8": 2,
+        "9": 4,
+        "10": 2,
+        "11": 19,
+        "13": 1,
+        "14": 4,
+        "15": 3,
+        "16": 5,
+        "17": 5,
+        "18": 4,
+        "19": 6,
+        "21": 2,
+        "22": 1,
+        "23": 2,
+        "24": 2,
+        "25": 6,
+        "26": 5,
+        "27": 3,
+        "28": 6,
+        "29": 1,
+        "30": 5,
+        "31": 3,
+        "32": 14,
+        "33": 2,
+        "34": 5,
+        "35": 1,
+        "36": 3,
+        "37": 2,
+        "38": 4,
+        "40": 2,
+        "41": 10,
+        "42": 4,
+        "43": 7,
+        "44": 11,
+        "46": 6,
+        "47": 4,
+        "49": 7,
+        "50": 5,
+        "52": 1,
+        "53": 11,
+        "54": 1,
+        "55": 7,
+        "56": 5,
+        "57": 4,
+        "58": 1,
+        "59": 29,
+        "60": 1,
+        "61": 13,
+        "62": 1,
+        "63": 2,
+        "64": 2,
+        "66": 2,
+        "67": 1,
+        "68": 3,
+        "69": 20,
+        "70": 1,
+        "71": 14,
+        "72": 2,
+        "73": 2,
+        "74": 12,
+        "75": 2,
+        "76": 7,
+        "77": 4,
+        "78": 4,
+        "79": 3,
+        "80": 2,
+        "82": 3,
+        "83": 4,
+        "84": 1,
+        "85": 18,
+        "86": 5,
+        "87": 2,
+        "88": 7,
+        "90": 5,
+        "91": 14,
+        "92": 5,
+        "93": 15,
+        "94": 2,
+        "95": 3,
+        "96": 2,
+        "97": 3,
+        "99": 4,
+        "100": 5,
+        "101": 1,
+        "103": 12,
+        "104": 4,
+        "105": 8,
+        "106": 10,
+        "107": 5,
+        "108": 7,
+        "109": 4,
+        "110": 4,
+        "111": 3,
+        "112": 4,
+        "113": 9,
+        "114": 4,
+        "115": 2,
+        "116": 2,
+        "117": 2,
+        "118": 2,
+        "119": 2,
+        "120": 1,
+        "121": 4,
+        "122": 3,
+        "123": 4,
+        "124": 2,
+        "125": 3,
+        "126": 4,
+        "127": 2,
+        "128": 1,
+        "129": 7,
+        "130": 3,
+        "133": 1,
+        "134": 4,
+        "135": 2,
+        "136": 5,
+        "137": 10,
+        "138": 8,
+        "139": 2,
+        "140": 15,
+        "141": 4,
+        "143": 3,
+        "144": 2,
+        "145": 1,
+        "146": 2,
+        "147": 3,
+        "148": 6,
+        "150": 1,
+        "151": 7,
+        "152": 18,
+        "153": 4,
+        "154": 2,
+        "155": 6,
+        "156": 3,
+        "157": 3,
+        "158": 8,
+        "159": 5,
+        "160": 4,
+        "161": 2,
+        "162": 3,
+        "163": 1,
+        "164": 2,
+        "165": 2,
+        "166": 1,
+        "167": 2,
+        "168": 1,
+        "169": 4,
+        "170": 7,
+        "171": 2,
+        "172": 1,
+        "173": 1,
+        "174": 5,
+        "175": 4,
+        "176": 1,
+        "177": 5,
+        "179": 5,
+        "180": 5,
+        "181": 2,
+        "182": 2,
+        "183": 1,
+        "184": 1,
+        "185": 4,
+        "186": 7,
+        "187": 2,
+        "188": 5,
+        "189": 4,
+        "190": 6,
+        "191": 5,
+        "192": 4,
+        "193": 7,
+        "194": 1,
+        "195": 5,
+        "196": 1,
+        "197": 1,
+        "198": 5,
+        "199": 7,
+        "200": 4,
+        "202": 5,
+        "204": 1,
+        "206": 1,
+        "207": 3,
+        "208": 2,
+        "209": 5,
+        "210": 7,
+        "211": 3,
+        "212": 1,
+        "213": 4,
+        "214": 1,
+        "215": 9,
+        "216": 16,
+        "217": 1,
+        "218": 3,
+        "219": 4,
+        "220": 2,
+        "221": 1,
+        "222": 4,
+        "223": 6,
+        "224": 2,
+        "225": 3,
+        "226": 3,
+        "227": 5,
+        "229": 4,
+        "230": 1,
+        "231": 1,
+        "232": 3,
+        "233": 2,
+        "234": 1,
+        "235": 2,
+        "236": 1,
+        "237": 3,
+        "238": 6,
+        "240": 1,
+        "241": 4,
+        "242": 5,
+        "243": 8,
+        "244": 2,
+        "245": 1,
+        "246": 4,
+        "247": 7,
+        "248": 1,
+        "249": 4,
+        "250": 3,
+        "251": 7,
+        "252": 4,
+        "253": 9,
+        "254": 7,
+        "255": 11,
+        "256": 33
+      },
+      "graph_dispatch": [
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 1,
+          "padded_tokens": 1,
+          "steps": 30
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 2,
+          "padded_tokens": 2,
+          "steps": 12
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 3,
+          "padded_tokens": 4,
+          "steps": 5
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 4,
+          "padded_tokens": 4,
+          "steps": 3
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 5,
+          "padded_tokens": 8,
+          "steps": 4
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 6,
+          "padded_tokens": 8,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 7,
+          "padded_tokens": 8,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 8,
+          "padded_tokens": 8,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 9,
+          "padded_tokens": 16,
+          "steps": 4
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 10,
+          "padded_tokens": 16,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 11,
+          "padded_tokens": 16,
+          "steps": 18
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 13,
+          "padded_tokens": 16,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 14,
+          "padded_tokens": 16,
+          "steps": 3
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 15,
+          "padded_tokens": 16,
+          "steps": 3
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 16,
+          "padded_tokens": 16,
+          "steps": 5
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 17,
+          "padded_tokens": 32,
+          "steps": 5
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 18,
+          "padded_tokens": 32,
+          "steps": 4
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 19,
+          "padded_tokens": 32,
+          "steps": 5
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 21,
+          "padded_tokens": 32,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 22,
+          "padded_tokens": 32,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 23,
+          "padded_tokens": 32,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 24,
+          "padded_tokens": 32,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 25,
+          "padded_tokens": 32,
+          "steps": 5
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 26,
+          "padded_tokens": 32,
+          "steps": 5
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 27,
+          "padded_tokens": 32,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 28,
+          "padded_tokens": 32,
+          "steps": 6
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 29,
+          "padded_tokens": 32,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 30,
+          "padded_tokens": 32,
+          "steps": 5
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 31,
+          "padded_tokens": 32,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 32,
+          "padded_tokens": 32,
+          "steps": 14
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 33,
+          "padded_tokens": 48,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 34,
+          "padded_tokens": 48,
+          "steps": 4
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 35,
+          "padded_tokens": 48,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 36,
+          "padded_tokens": 48,
+          "steps": 3
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 37,
+          "padded_tokens": 48,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 38,
+          "padded_tokens": 48,
+          "steps": 4
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 40,
+          "padded_tokens": 48,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 41,
+          "padded_tokens": 48,
+          "steps": 9
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 42,
+          "padded_tokens": 48,
+          "steps": 4
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 43,
+          "padded_tokens": 48,
+          "steps": 7
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 44,
+          "padded_tokens": 48,
+          "steps": 11
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 46,
+          "padded_tokens": 48,
+          "steps": 5
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 47,
+          "padded_tokens": 48,
+          "steps": 4
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 49,
+          "padded_tokens": 64,
+          "steps": 6
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 50,
+          "padded_tokens": 64,
+          "steps": 5
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 52,
+          "padded_tokens": 64,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 53,
+          "padded_tokens": 64,
+          "steps": 10
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 54,
+          "padded_tokens": 64,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 55,
+          "padded_tokens": 64,
+          "steps": 7
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 56,
+          "padded_tokens": 64,
+          "steps": 4
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 57,
+          "padded_tokens": 64,
+          "steps": 4
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 58,
+          "padded_tokens": 64,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 59,
+          "padded_tokens": 64,
+          "steps": 29
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 60,
+          "padded_tokens": 64,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 61,
+          "padded_tokens": 64,
+          "steps": 12
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 62,
+          "padded_tokens": 64,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 63,
+          "padded_tokens": 64,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 64,
+          "padded_tokens": 64,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 66,
+          "padded_tokens": 80,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 67,
+          "padded_tokens": 80,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 68,
+          "padded_tokens": 80,
+          "steps": 3
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 69,
+          "padded_tokens": 80,
+          "steps": 20
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 71,
+          "padded_tokens": 80,
+          "steps": 14
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 72,
+          "padded_tokens": 80,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 73,
+          "padded_tokens": 80,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 74,
+          "padded_tokens": 80,
+          "steps": 12
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 75,
+          "padded_tokens": 80,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 76,
+          "padded_tokens": 80,
+          "steps": 7
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 77,
+          "padded_tokens": 80,
+          "steps": 4
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 78,
+          "padded_tokens": 80,
+          "steps": 3
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 79,
+          "padded_tokens": 80,
+          "steps": 3
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 80,
+          "padded_tokens": 80,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 82,
+          "padded_tokens": 96,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 83,
+          "padded_tokens": 96,
+          "steps": 4
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 84,
+          "padded_tokens": 96,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 85,
+          "padded_tokens": 96,
+          "steps": 18
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 86,
+          "padded_tokens": 96,
+          "steps": 4
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 87,
+          "padded_tokens": 96,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 88,
+          "padded_tokens": 96,
+          "steps": 6
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 90,
+          "padded_tokens": 96,
+          "steps": 5
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 91,
+          "padded_tokens": 96,
+          "steps": 13
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 92,
+          "padded_tokens": 96,
+          "steps": 5
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 93,
+          "padded_tokens": 96,
+          "steps": 15
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 94,
+          "padded_tokens": 96,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 95,
+          "padded_tokens": 96,
+          "steps": 3
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 96,
+          "padded_tokens": 96,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 97,
+          "padded_tokens": 112,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 99,
+          "padded_tokens": 112,
+          "steps": 4
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 100,
+          "padded_tokens": 112,
+          "steps": 4
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 101,
+          "padded_tokens": 112,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 103,
+          "padded_tokens": 112,
+          "steps": 12
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 104,
+          "padded_tokens": 112,
+          "steps": 3
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 105,
+          "padded_tokens": 112,
+          "steps": 8
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 106,
+          "padded_tokens": 112,
+          "steps": 10
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 107,
+          "padded_tokens": 112,
+          "steps": 5
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 108,
+          "padded_tokens": 112,
+          "steps": 6
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 109,
+          "padded_tokens": 112,
+          "steps": 4
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 110,
+          "padded_tokens": 112,
+          "steps": 4
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 111,
+          "padded_tokens": 112,
+          "steps": 3
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 112,
+          "padded_tokens": 112,
+          "steps": 3
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 113,
+          "padded_tokens": 128,
+          "steps": 9
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 114,
+          "padded_tokens": 128,
+          "steps": 3
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 115,
+          "padded_tokens": 128,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 116,
+          "padded_tokens": 128,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 117,
+          "padded_tokens": 128,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 118,
+          "padded_tokens": 128,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 119,
+          "padded_tokens": 128,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 120,
+          "padded_tokens": 128,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 121,
+          "padded_tokens": 128,
+          "steps": 4
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 122,
+          "padded_tokens": 128,
+          "steps": 3
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 123,
+          "padded_tokens": 128,
+          "steps": 3
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 124,
+          "padded_tokens": 128,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 125,
+          "padded_tokens": 128,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 126,
+          "padded_tokens": 128,
+          "steps": 4
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 127,
+          "padded_tokens": 128,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 129,
+          "padded_tokens": 144,
+          "steps": 7
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 130,
+          "padded_tokens": 144,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 133,
+          "padded_tokens": 144,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 134,
+          "padded_tokens": 144,
+          "steps": 4
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 135,
+          "padded_tokens": 144,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 136,
+          "padded_tokens": 144,
+          "steps": 5
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 137,
+          "padded_tokens": 144,
+          "steps": 10
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 138,
+          "padded_tokens": 144,
+          "steps": 7
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 139,
+          "padded_tokens": 144,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 140,
+          "padded_tokens": 144,
+          "steps": 14
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 141,
+          "padded_tokens": 144,
+          "steps": 4
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 143,
+          "padded_tokens": 144,
+          "steps": 3
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 144,
+          "padded_tokens": 144,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 146,
+          "padded_tokens": 160,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 147,
+          "padded_tokens": 160,
+          "steps": 3
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 148,
+          "padded_tokens": 160,
+          "steps": 6
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 151,
+          "padded_tokens": 160,
+          "steps": 7
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 152,
+          "padded_tokens": 160,
+          "steps": 18
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 153,
+          "padded_tokens": 160,
+          "steps": 3
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 154,
+          "padded_tokens": 160,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 155,
+          "padded_tokens": 160,
+          "steps": 6
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 156,
+          "padded_tokens": 160,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 157,
+          "padded_tokens": 160,
+          "steps": 3
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 158,
+          "padded_tokens": 160,
+          "steps": 8
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 159,
+          "padded_tokens": 160,
+          "steps": 4
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 160,
+          "padded_tokens": 160,
+          "steps": 4
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 161,
+          "padded_tokens": 176,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 162,
+          "padded_tokens": 176,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 163,
+          "padded_tokens": 176,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 164,
+          "padded_tokens": 176,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 165,
+          "padded_tokens": 176,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 166,
+          "padded_tokens": 176,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 167,
+          "padded_tokens": 176,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 169,
+          "padded_tokens": 176,
+          "steps": 4
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 170,
+          "padded_tokens": 176,
+          "steps": 7
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 171,
+          "padded_tokens": 176,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 172,
+          "padded_tokens": 176,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 174,
+          "padded_tokens": 176,
+          "steps": 5
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 175,
+          "padded_tokens": 176,
+          "steps": 4
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 176,
+          "padded_tokens": 176,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 177,
+          "padded_tokens": 192,
+          "steps": 4
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 179,
+          "padded_tokens": 192,
+          "steps": 5
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 180,
+          "padded_tokens": 192,
+          "steps": 5
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 181,
+          "padded_tokens": 192,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 182,
+          "padded_tokens": 192,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 183,
+          "padded_tokens": 192,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 184,
+          "padded_tokens": 192,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 185,
+          "padded_tokens": 192,
+          "steps": 3
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 186,
+          "padded_tokens": 192,
+          "steps": 7
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 187,
+          "padded_tokens": 192,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 188,
+          "padded_tokens": 192,
+          "steps": 5
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 189,
+          "padded_tokens": 192,
+          "steps": 3
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 190,
+          "padded_tokens": 192,
+          "steps": 6
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 191,
+          "padded_tokens": 192,
+          "steps": 5
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 192,
+          "padded_tokens": 192,
+          "steps": 4
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 193,
+          "padded_tokens": 208,
+          "steps": 6
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 194,
+          "padded_tokens": 208,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 195,
+          "padded_tokens": 208,
+          "steps": 5
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 197,
+          "padded_tokens": 208,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 198,
+          "padded_tokens": 208,
+          "steps": 5
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 199,
+          "padded_tokens": 208,
+          "steps": 6
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 200,
+          "padded_tokens": 208,
+          "steps": 4
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 202,
+          "padded_tokens": 208,
+          "steps": 4
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 204,
+          "padded_tokens": 208,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 207,
+          "padded_tokens": 208,
+          "steps": 3
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 208,
+          "padded_tokens": 208,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 209,
+          "padded_tokens": 224,
+          "steps": 5
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 210,
+          "padded_tokens": 224,
+          "steps": 6
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 211,
+          "padded_tokens": 224,
+          "steps": 3
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 212,
+          "padded_tokens": 224,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 213,
+          "padded_tokens": 224,
+          "steps": 3
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 214,
+          "padded_tokens": 224,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 215,
+          "padded_tokens": 224,
+          "steps": 9
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 216,
+          "padded_tokens": 224,
+          "steps": 15
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 217,
+          "padded_tokens": 224,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 218,
+          "padded_tokens": 224,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 219,
+          "padded_tokens": 224,
+          "steps": 4
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 220,
+          "padded_tokens": 224,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 221,
+          "padded_tokens": 224,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 222,
+          "padded_tokens": 224,
+          "steps": 3
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 223,
+          "padded_tokens": 224,
+          "steps": 6
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 224,
+          "padded_tokens": 224,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 225,
+          "padded_tokens": 240,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 226,
+          "padded_tokens": 240,
+          "steps": 3
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 227,
+          "padded_tokens": 240,
+          "steps": 5
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 229,
+          "padded_tokens": 240,
+          "steps": 3
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 230,
+          "padded_tokens": 240,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 231,
+          "padded_tokens": 240,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 232,
+          "padded_tokens": 240,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 233,
+          "padded_tokens": 240,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 234,
+          "padded_tokens": 240,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 235,
+          "padded_tokens": 240,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 236,
+          "padded_tokens": 240,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 237,
+          "padded_tokens": 240,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 238,
+          "padded_tokens": 240,
+          "steps": 6
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 241,
+          "padded_tokens": 256,
+          "steps": 4
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 242,
+          "padded_tokens": 256,
+          "steps": 5
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 243,
+          "padded_tokens": 256,
+          "steps": 8
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 244,
+          "padded_tokens": 256,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 245,
+          "padded_tokens": 256,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 246,
+          "padded_tokens": 256,
+          "steps": 3
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 247,
+          "padded_tokens": 256,
+          "steps": 7
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 248,
+          "padded_tokens": 256,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 249,
+          "padded_tokens": 256,
+          "steps": 3
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 250,
+          "padded_tokens": 256,
+          "steps": 3
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 251,
+          "padded_tokens": 256,
+          "steps": 6
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 252,
+          "padded_tokens": 256,
+          "steps": 4
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 253,
+          "padded_tokens": 256,
+          "steps": 9
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 254,
+          "padded_tokens": 256,
+          "steps": 6
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 255,
+          "padded_tokens": 256,
+          "steps": 11
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 256,
+          "padded_tokens": 256,
+          "steps": 33
+        },
+        {
+          "phase": "prefill_or_mixed",
+          "mode": "PIECEWISE",
+          "real_tokens": 1130,
+          "padded_tokens": 1280,
+          "steps": 1
+        },
+        {
+          "phase": "prefill_or_mixed",
+          "mode": "PIECEWISE",
+          "real_tokens": 2048,
+          "padded_tokens": 2048,
+          "steps": 74
+        }
+      ]
+    },
+    {
+      "trial": 3,
+      "seconds": 46.14626865601167,
+      "requests": 256,
+      "input_tokens": 142827,
+      "output_tokens": 133966,
+      "requests_per_second": 5.5475774630512795,
+      "output_tokens_per_second": 2903.0732906840926,
+      "total_tokens_per_second": 5998.16644035294,
+      "slo_goodput_requests_per_second": 0.2167022446504406,
+      "requests_meeting_slo": 10,
+      "slo_pass_percent": 3.90625,
+      "latency_ms": {
+        "ttft": {
+          "samples": 256,
+          "mean": 5345.407306212564,
+          "p50": 5210.512896068394,
+          "p95": 10682.214772212319,
+          "p99": 11363.943727948936
+        },
+        "itl": {
+          "samples": 133710,
+          "mean": 50.91575694231044,
+          "p50": 45.5252310493961,
+          "p95": 155.33564100041986,
+          "p99": 169.4229489658028
+        },
+        "tpot": {
+          "samples": 256,
+          "mean": 57.41898841095522,
+          "p50": 53.50792239433097,
+          "p95": 87.17195847566511,
+          "p99": 105.20442249259169
+        },
+        "e2e": {
+          "samples": 256,
+          "mean": 31938.945824791972,
+          "p50": 32713.70136446785,
+          "p95": 45443.524896982126,
+          "p99": 45839.914825197775
+        }
+      },
+      "peak_vram_mib": 73811,
+      "vram_samples": 460,
+      "kv_cache": {
+        "peak_percent": 64.83931947069944,
+        "peak_used_blocks": 1029,
+        "capacity_blocks": 1587,
+        "block_tokens": null,
+        "peak_used_token_slots": null,
+        "capacity_token_slots": 929206
+      },
+      "engine_steps_by_requests_emitting_subsequent_tokens": {
+        "1": 32,
+        "2": 11,
+        "3": 6,
+        "4": 2,
+        "5": 6,
+        "6": 2,
+        "7": 2,
+        "8": 2,
+        "9": 4,
+        "10": 2,
+        "11": 18,
+        "12": 1,
+        "13": 2,
+        "14": 2,
+        "15": 3,
+        "16": 5,
+        "17": 6,
+        "18": 4,
+        "19": 5,
+        "20": 2,
+        "21": 2,
+        "23": 2,
+        "24": 2,
+        "25": 6,
+        "26": 6,
+        "27": 1,
+        "28": 7,
+        "29": 1,
+        "30": 5,
+        "31": 3,
+        "32": 14,
+        "33": 2,
+        "34": 5,
+        "35": 1,
+        "36": 3,
+        "37": 1,
+        "38": 5,
+        "40": 3,
+        "41": 8,
+        "42": 4,
+        "43": 9,
+        "44": 10,
+        "46": 6,
+        "47": 4,
+        "49": 6,
+        "50": 6,
+        "51": 1,
+        "52": 1,
+        "53": 9,
+        "54": 2,
+        "55": 8,
+        "56": 4,
+        "57": 4,
+        "58": 2,
+        "59": 29,
+        "61": 12,
+        "62": 2,
+        "63": 1,
+        "64": 2,
+        "65": 2,
+        "67": 1,
+        "68": 3,
+        "69": 21,
+        "71": 16,
+        "72": 2,
+        "74": 13,
+        "75": 1,
+        "76": 8,
+        "77": 4,
+        "78": 3,
+        "79": 4,
+        "80": 2,
+        "82": 2,
+        "83": 5,
+        "84": 2,
+        "85": 18,
+        "86": 3,
+        "87": 3,
+        "88": 6,
+        "89": 1,
+        "90": 5,
+        "91": 14,
+        "92": 6,
+        "93": 15,
+        "94": 1,
+        "95": 4,
+        "96": 1,
+        "97": 2,
+        "99": 5,
+        "100": 5,
+        "102": 2,
+        "103": 12,
+        "104": 2,
+        "105": 9,
+        "106": 11,
+        "107": 4,
+        "108": 6,
+        "109": 5,
+        "110": 4,
+        "111": 3,
+        "112": 3,
+        "113": 10,
+        "114": 4,
+        "115": 2,
+        "116": 2,
+        "117": 3,
+        "118": 1,
+        "119": 3,
+        "120": 1,
+        "121": 3,
+        "122": 3,
+        "123": 4,
+        "124": 2,
+        "125": 2,
+        "126": 6,
+        "127": 1,
+        "129": 8,
+        "130": 2,
+        "133": 3,
+        "134": 4,
+        "135": 1,
+        "136": 6,
+        "137": 10,
+        "138": 7,
+        "139": 2,
+        "140": 15,
+        "141": 3,
+        "142": 1,
+        "143": 4,
+        "144": 1,
+        "145": 1,
+        "146": 2,
+        "147": 3,
+        "148": 6,
+        "149": 1,
+        "151": 7,
+        "152": 19,
+        "153": 3,
+        "154": 2,
+        "155": 7,
+        "156": 1,
+        "157": 3,
+        "158": 9,
+        "159": 4,
+        "160": 4,
+        "161": 3,
+        "162": 2,
+        "163": 2,
+        "164": 3,
+        "166": 2,
+        "167": 3,
+        "169": 3,
+        "170": 8,
+        "171": 1,
+        "172": 2,
+        "174": 6,
+        "175": 5,
+        "177": 5,
+        "178": 1,
+        "179": 4,
+        "180": 5,
+        "181": 2,
+        "182": 2,
+        "183": 2,
+        "185": 4,
+        "186": 7,
+        "187": 2,
+        "188": 6,
+        "189": 3,
+        "190": 7,
+        "191": 5,
+        "192": 3,
+        "193": 6,
+        "194": 2,
+        "195": 6,
+        "197": 1,
+        "198": 6,
+        "199": 5,
+        "200": 4,
+        "201": 2,
+        "202": 3,
+        "203": 1,
+        "204": 1,
+        "206": 1,
+        "207": 4,
+        "208": 2,
+        "209": 5,
+        "210": 6,
+        "211": 4,
+        "213": 4,
+        "215": 11,
+        "216": 15,
+        "217": 2,
+        "218": 2,
+        "219": 3,
+        "220": 2,
+        "221": 3,
+        "222": 3,
+        "223": 7,
+        "224": 1,
+        "225": 2,
+        "226": 4,
+        "227": 5,
+        "228": 1,
+        "229": 2,
+        "230": 3,
+        "232": 2,
+        "233": 2,
+        "234": 2,
+        "235": 2,
+        "236": 2,
+        "237": 1,
+        "238": 7,
+        "239": 1,
+        "241": 4,
+        "242": 6,
+        "243": 7,
+        "244": 2,
+        "245": 1,
+        "246": 4,
+        "247": 7,
+        "248": 1,
+        "249": 3,
+        "250": 5,
+        "251": 5,
+        "252": 5,
+        "253": 10,
+        "254": 6,
+        "255": 11,
+        "256": 33
+      },
+      "graph_dispatch": [
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 1,
+          "padded_tokens": 1,
+          "steps": 31
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 2,
+          "padded_tokens": 2,
+          "steps": 11
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 3,
+          "padded_tokens": 4,
+          "steps": 6
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 4,
+          "padded_tokens": 4,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 5,
+          "padded_tokens": 8,
+          "steps": 5
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 6,
+          "padded_tokens": 8,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 7,
+          "padded_tokens": 8,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 8,
+          "padded_tokens": 8,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 9,
+          "padded_tokens": 16,
+          "steps": 4
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 10,
+          "padded_tokens": 16,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 11,
+          "padded_tokens": 16,
+          "steps": 18
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 12,
+          "padded_tokens": 16,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 13,
+          "padded_tokens": 16,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 14,
+          "padded_tokens": 16,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 15,
+          "padded_tokens": 16,
+          "steps": 3
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 16,
+          "padded_tokens": 16,
+          "steps": 5
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 17,
+          "padded_tokens": 32,
+          "steps": 5
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 18,
+          "padded_tokens": 32,
+          "steps": 4
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 19,
+          "padded_tokens": 32,
+          "steps": 5
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 20,
+          "padded_tokens": 32,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 21,
+          "padded_tokens": 32,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 23,
+          "padded_tokens": 32,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 24,
+          "padded_tokens": 32,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 25,
+          "padded_tokens": 32,
+          "steps": 6
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 26,
+          "padded_tokens": 32,
+          "steps": 5
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 27,
+          "padded_tokens": 32,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 28,
+          "padded_tokens": 32,
+          "steps": 7
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 30,
+          "padded_tokens": 32,
+          "steps": 5
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 31,
+          "padded_tokens": 32,
+          "steps": 3
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 32,
+          "padded_tokens": 32,
+          "steps": 14
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 33,
+          "padded_tokens": 48,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 34,
+          "padded_tokens": 48,
+          "steps": 5
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 35,
+          "padded_tokens": 48,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 36,
+          "padded_tokens": 48,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 37,
+          "padded_tokens": 48,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 38,
+          "padded_tokens": 48,
+          "steps": 4
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 40,
+          "padded_tokens": 48,
+          "steps": 3
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 41,
+          "padded_tokens": 48,
+          "steps": 8
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 42,
+          "padded_tokens": 48,
+          "steps": 4
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 43,
+          "padded_tokens": 48,
+          "steps": 8
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 44,
+          "padded_tokens": 48,
+          "steps": 10
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 46,
+          "padded_tokens": 48,
+          "steps": 6
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 47,
+          "padded_tokens": 48,
+          "steps": 3
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 49,
+          "padded_tokens": 64,
+          "steps": 6
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 50,
+          "padded_tokens": 64,
+          "steps": 6
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 52,
+          "padded_tokens": 64,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 53,
+          "padded_tokens": 64,
+          "steps": 9
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 54,
+          "padded_tokens": 64,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 55,
+          "padded_tokens": 64,
+          "steps": 7
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 56,
+          "padded_tokens": 64,
+          "steps": 4
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 57,
+          "padded_tokens": 64,
+          "steps": 4
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 58,
+          "padded_tokens": 64,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 59,
+          "padded_tokens": 64,
+          "steps": 29
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 61,
+          "padded_tokens": 64,
+          "steps": 12
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 62,
+          "padded_tokens": 64,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 63,
+          "padded_tokens": 64,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 64,
+          "padded_tokens": 64,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 65,
+          "padded_tokens": 80,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 67,
+          "padded_tokens": 80,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 68,
+          "padded_tokens": 80,
+          "steps": 3
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 69,
+          "padded_tokens": 80,
+          "steps": 20
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 71,
+          "padded_tokens": 80,
+          "steps": 15
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 72,
+          "padded_tokens": 80,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 74,
+          "padded_tokens": 80,
+          "steps": 13
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 75,
+          "padded_tokens": 80,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 76,
+          "padded_tokens": 80,
+          "steps": 7
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 77,
+          "padded_tokens": 80,
+          "steps": 4
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 78,
+          "padded_tokens": 80,
+          "steps": 3
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 79,
+          "padded_tokens": 80,
+          "steps": 3
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 80,
+          "padded_tokens": 80,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 82,
+          "padded_tokens": 96,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 83,
+          "padded_tokens": 96,
+          "steps": 5
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 84,
+          "padded_tokens": 96,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 85,
+          "padded_tokens": 96,
+          "steps": 18
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 86,
+          "padded_tokens": 96,
+          "steps": 3
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 87,
+          "padded_tokens": 96,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 88,
+          "padded_tokens": 96,
+          "steps": 6
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 89,
+          "padded_tokens": 96,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 90,
+          "padded_tokens": 96,
+          "steps": 4
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 91,
+          "padded_tokens": 96,
+          "steps": 14
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 92,
+          "padded_tokens": 96,
+          "steps": 5
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 93,
+          "padded_tokens": 96,
+          "steps": 15
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 95,
+          "padded_tokens": 96,
+          "steps": 4
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 96,
+          "padded_tokens": 96,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 97,
+          "padded_tokens": 112,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 99,
+          "padded_tokens": 112,
+          "steps": 4
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 100,
+          "padded_tokens": 112,
+          "steps": 5
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 102,
+          "padded_tokens": 112,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 103,
+          "padded_tokens": 112,
+          "steps": 12
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 104,
+          "padded_tokens": 112,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 105,
+          "padded_tokens": 112,
+          "steps": 9
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 106,
+          "padded_tokens": 112,
+          "steps": 10
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 107,
+          "padded_tokens": 112,
+          "steps": 4
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 108,
+          "padded_tokens": 112,
+          "steps": 6
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 109,
+          "padded_tokens": 112,
+          "steps": 5
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 110,
+          "padded_tokens": 112,
+          "steps": 3
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 111,
+          "padded_tokens": 112,
+          "steps": 3
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 112,
+          "padded_tokens": 112,
+          "steps": 3
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 113,
+          "padded_tokens": 128,
+          "steps": 9
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 114,
+          "padded_tokens": 128,
+          "steps": 4
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 115,
+          "padded_tokens": 128,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 116,
+          "padded_tokens": 128,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 117,
+          "padded_tokens": 128,
+          "steps": 3
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 118,
+          "padded_tokens": 128,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 119,
+          "padded_tokens": 128,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 120,
+          "padded_tokens": 128,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 121,
+          "padded_tokens": 128,
+          "steps": 3
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 122,
+          "padded_tokens": 128,
+          "steps": 3
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 123,
+          "padded_tokens": 128,
+          "steps": 4
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 124,
+          "padded_tokens": 128,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 125,
+          "padded_tokens": 128,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 126,
+          "padded_tokens": 128,
+          "steps": 5
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 127,
+          "padded_tokens": 128,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 129,
+          "padded_tokens": 144,
+          "steps": 7
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 130,
+          "padded_tokens": 144,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 133,
+          "padded_tokens": 144,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 134,
+          "padded_tokens": 144,
+          "steps": 4
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 135,
+          "padded_tokens": 144,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 136,
+          "padded_tokens": 144,
+          "steps": 5
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 137,
+          "padded_tokens": 144,
+          "steps": 10
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 138,
+          "padded_tokens": 144,
+          "steps": 7
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 139,
+          "padded_tokens": 144,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 140,
+          "padded_tokens": 144,
+          "steps": 15
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 141,
+          "padded_tokens": 144,
+          "steps": 3
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 142,
+          "padded_tokens": 144,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 143,
+          "padded_tokens": 144,
+          "steps": 3
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 144,
+          "padded_tokens": 144,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 145,
+          "padded_tokens": 160,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 146,
+          "padded_tokens": 160,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 147,
+          "padded_tokens": 160,
+          "steps": 3
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 148,
+          "padded_tokens": 160,
+          "steps": 5
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 149,
+          "padded_tokens": 160,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 151,
+          "padded_tokens": 160,
+          "steps": 6
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 152,
+          "padded_tokens": 160,
+          "steps": 19
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 153,
+          "padded_tokens": 160,
+          "steps": 3
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 154,
+          "padded_tokens": 160,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 155,
+          "padded_tokens": 160,
+          "steps": 6
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 156,
+          "padded_tokens": 160,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 157,
+          "padded_tokens": 160,
+          "steps": 3
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 158,
+          "padded_tokens": 160,
+          "steps": 8
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 159,
+          "padded_tokens": 160,
+          "steps": 4
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 160,
+          "padded_tokens": 160,
+          "steps": 4
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 161,
+          "padded_tokens": 176,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 162,
+          "padded_tokens": 176,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 163,
+          "padded_tokens": 176,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 164,
+          "padded_tokens": 176,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 166,
+          "padded_tokens": 176,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 167,
+          "padded_tokens": 176,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 169,
+          "padded_tokens": 176,
+          "steps": 3
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 170,
+          "padded_tokens": 176,
+          "steps": 8
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 171,
+          "padded_tokens": 176,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 172,
+          "padded_tokens": 176,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 174,
+          "padded_tokens": 176,
+          "steps": 6
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 175,
+          "padded_tokens": 176,
+          "steps": 4
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 177,
+          "padded_tokens": 192,
+          "steps": 5
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 179,
+          "padded_tokens": 192,
+          "steps": 4
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 180,
+          "padded_tokens": 192,
+          "steps": 5
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 181,
+          "padded_tokens": 192,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 182,
+          "padded_tokens": 192,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 183,
+          "padded_tokens": 192,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 185,
+          "padded_tokens": 192,
+          "steps": 4
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 186,
+          "padded_tokens": 192,
+          "steps": 6
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 187,
+          "padded_tokens": 192,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 188,
+          "padded_tokens": 192,
+          "steps": 6
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 189,
+          "padded_tokens": 192,
+          "steps": 3
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 190,
+          "padded_tokens": 192,
+          "steps": 6
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 191,
+          "padded_tokens": 192,
+          "steps": 5
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 192,
+          "padded_tokens": 192,
+          "steps": 3
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 193,
+          "padded_tokens": 208,
+          "steps": 6
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 194,
+          "padded_tokens": 208,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 195,
+          "padded_tokens": 208,
+          "steps": 6
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 198,
+          "padded_tokens": 208,
+          "steps": 6
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 199,
+          "padded_tokens": 208,
+          "steps": 5
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 200,
+          "padded_tokens": 208,
+          "steps": 4
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 201,
+          "padded_tokens": 208,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 202,
+          "padded_tokens": 208,
+          "steps": 3
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 204,
+          "padded_tokens": 208,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 206,
+          "padded_tokens": 208,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 207,
+          "padded_tokens": 208,
+          "steps": 3
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 208,
+          "padded_tokens": 208,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 209,
+          "padded_tokens": 224,
+          "steps": 5
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 210,
+          "padded_tokens": 224,
+          "steps": 6
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 211,
+          "padded_tokens": 224,
+          "steps": 3
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 213,
+          "padded_tokens": 224,
+          "steps": 4
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 215,
+          "padded_tokens": 224,
+          "steps": 10
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 216,
+          "padded_tokens": 224,
+          "steps": 15
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 217,
+          "padded_tokens": 224,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 218,
+          "padded_tokens": 224,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 219,
+          "padded_tokens": 224,
+          "steps": 3
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 220,
+          "padded_tokens": 224,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 221,
+          "padded_tokens": 224,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 222,
+          "padded_tokens": 224,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 223,
+          "padded_tokens": 224,
+          "steps": 7
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 224,
+          "padded_tokens": 224,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 225,
+          "padded_tokens": 240,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 226,
+          "padded_tokens": 240,
+          "steps": 4
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 227,
+          "padded_tokens": 240,
+          "steps": 4
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 228,
+          "padded_tokens": 240,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 229,
+          "padded_tokens": 240,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 230,
+          "padded_tokens": 240,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 232,
+          "padded_tokens": 240,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 233,
+          "padded_tokens": 240,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 234,
+          "padded_tokens": 240,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 235,
+          "padded_tokens": 240,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 236,
+          "padded_tokens": 240,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 237,
+          "padded_tokens": 240,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 238,
+          "padded_tokens": 240,
+          "steps": 6
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 239,
+          "padded_tokens": 240,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 241,
+          "padded_tokens": 256,
+          "steps": 4
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 242,
+          "padded_tokens": 256,
+          "steps": 5
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 243,
+          "padded_tokens": 256,
+          "steps": 7
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 244,
+          "padded_tokens": 256,
+          "steps": 2
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 246,
+          "padded_tokens": 256,
+          "steps": 4
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 247,
+          "padded_tokens": 256,
+          "steps": 6
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 248,
+          "padded_tokens": 256,
+          "steps": 1
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 249,
+          "padded_tokens": 256,
+          "steps": 3
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 250,
+          "padded_tokens": 256,
+          "steps": 4
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 251,
+          "padded_tokens": 256,
+          "steps": 5
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 252,
+          "padded_tokens": 256,
+          "steps": 4
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 253,
+          "padded_tokens": 256,
+          "steps": 10
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 254,
+          "padded_tokens": 256,
+          "steps": 6
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 255,
+          "padded_tokens": 256,
+          "steps": 10
+        },
+        {
+          "phase": "decode",
+          "mode": "FULL",
+          "real_tokens": 256,
+          "padded_tokens": 256,
+          "steps": 33
+        },
+        {
+          "phase": "prefill_or_mixed",
+          "mode": "PIECEWISE",
+          "real_tokens": 285,
+          "padded_tokens": 512,
+          "steps": 1
+        },
+        {
+          "phase": "prefill_or_mixed",
+          "mode": "PIECEWISE",
+          "real_tokens": 964,
+          "padded_tokens": 1024,
+          "steps": 1
+        },
+        {
+          "phase": "prefill_or_mixed",
+          "mode": "PIECEWISE",
+          "real_tokens": 2048,
+          "padded_tokens": 2048,
+          "steps": 74
+        }
+      ]
+    }
+  ],
+  "qwen35_moe": {
+    "architecture": "Qwen3_5MoeForCausalLM",
+    "quantization": "compressed-tensors",
+    "dtype": "bfloat16",
+    "kv_cache_dtype": "bfloat16",
+    "mamba_cache_dtype": "bfloat16",
+    "mamba_ssm_cache_dtype": "float32",
+    "mtp": false,
+    "enable_prefix_caching": false,
+    "kv_cache_max_concurrency": 226.85714285714286,
+    "vllm_model_class": "vllm.model_executor.models.qwen3_5.Qwen3_5MoeForCausalLM",
+    "vllm_backbone_class": "vllm.model_executor.models.qwen3_5.Qwen3_5Model",
+    "model_id": "Jakemu/Qwen3.5-35B-A3B-int8-g128-mtp",
+    "model_revision": "331d7db90ac4b9768c3f4a7bcd64d3b29bb9d388",
+    "linear_kernel": "MarlinLinearKernel",
+    "moe_experts": "MarlinExperts"
+  },
+  "compiled_execution": {
+    "compilation_mode": "VLLM_COMPILE",
+    "backend": "inductor",
+    "cudagraph_mode": "FULL_AND_PIECEWISE",
+    "use_breakable_cudagraph": false,
+    "prefill_capture_token_sizes": [
+      16,
+      64,
+      128,
+      256,
+      512,
+      768,
+      1024,
+      1280,
+      1536,
+      1792,
+      2048
+    ],
+    "decode_capture_request_sizes": [
+      1,
+      2,
+      4,
+      8,
+      16,
+      32,
+      48,
+      64,
+      80,
+      96,
+      112,
+      128,
+      144,
+      160,
+      176,
+      192,
+      208,
+      224,
+      240,
+      256
+    ],
+    "worker_compiler_pass_matches": [
+      {}
+    ],
+    "worker_compilation_counters": [
+      {
+        "num_models_seen": 1,
+        "num_graphs_seen": 1,
+        "num_piecewise_graphs_seen": 81,
+        "num_piecewise_capturable_graphs_seen": 41,
+        "num_backend_compilations": 41,
+        "num_gpu_runner_capture_triggers": 1,
+        "num_cudagraph_captured": 471,
+        "num_inductor_compiles": 41,
+        "num_eager_compiles": 0,
+        "num_cache_entries_updated": 0,
+        "num_compiled_artifacts_saved": 14,
+        "num_compiled_artifacts_loaded": 0,
+        "num_aot_compiles": 1,
+        "num_aot_artifacts_saved": 1,
+        "num_aot_artifacts_loaded": 0,
+        "stock_torch_compile_count": 0
+      }
+    ]
+  },
+  "numerical_validation": {
+    "positions": 15,
+    "top1_matches": 15,
+    "max_candidate_logprob_gap": 1.0,
+    "largest_candidate_logprob_gap": 0.0,
+    "passed": true,
+    "reference_fixture_sha256": "66bd853f504b956d7922ede69179a64a62d9e47fd4f1b670b1e73e77d268a661",
+    "rows": [
+      {
+        "prompt": 0,
+        "position": 0,
+        "reference_token": 271,
+        "candidate_token": 271,
+        "candidate_logprob_gap": 0.0
+      },
+      {
+        "prompt": 0,
+        "position": 1,
+        "reference_token": 248068,
+        "candidate_token": 248068,
+        "candidate_logprob_gap": 0.0
+      },
+      {
+        "prompt": 0,
+        "position": 2,
+        "reference_token": 198,
+        "candidate_token": 198,
+        "candidate_logprob_gap": 0.0
+      },
+      {
+        "prompt": 1,
+        "position": 0,
+        "reference_token": 2100,
+        "candidate_token": 2100,
+        "candidate_logprob_gap": 0.0
+      },
+      {
+        "prompt": 1,
+        "position": 1,
+        "reference_token": 1590,
+        "candidate_token": 1590,
+        "candidate_logprob_gap": 0.0
+      },
+      {
+        "prompt": 1,
+        "position": 2,
+        "reference_token": 198,
+        "candidate_token": 198,
+        "candidate_logprob_gap": 0.0
+      },
+      {
+        "prompt": 1,
+        "position": 3,
+        "reference_token": 262,
+        "candidate_token": 262,
+        "candidate_logprob_gap": 0.0
+      },
+      {
+        "prompt": 1,
+        "position": 4,
+        "reference_token": 2047,
+        "candidate_token": 2047,
+        "candidate_logprob_gap": 0.0
+      },
+      {
+        "prompt": 2,
+        "position": 0,
+        "reference_token": 948,
+        "candidate_token": 948,
+        "candidate_logprob_gap": 0.0
+      },
+      {
+        "prompt": 2,
+        "position": 1,
+        "reference_token": 279,
+        "candidate_token": 279,
+        "candidate_logprob_gap": 0.0
+      },
+      {
+        "prompt": 2,
+        "position": 2,
+        "reference_token": 9039,
+        "candidate_token": 9039,
+        "candidate_logprob_gap": 0.0
+      },
+      {
+        "prompt": 2,
+        "position": 3,
+        "reference_token": 20382,
+        "candidate_token": 20382,
+        "candidate_logprob_gap": 0.0
+      },
+      {
+        "prompt": 3,
+        "position": 0,
+        "reference_token": 7810,
+        "candidate_token": 7810,
+        "candidate_logprob_gap": 0.0
+      },
+      {
+        "prompt": 3,
+        "position": 1,
+        "reference_token": 30,
+        "candidate_token": 30,
+        "candidate_logprob_gap": 0.0
+      },
+      {
+        "prompt": 3,
+        "position": 2,
+        "reference_token": 271,
+        "candidate_token": 271,
+        "candidate_logprob_gap": 0.0
+      }
+    ],
+    "graph_dispatch": [
+      {
+        "phase": "decode",
+        "mode": "FULL",
+        "real_tokens": 1,
+        "padded_tokens": 1,
+        "steps": 1
+      },
+      {
+        "phase": "decode",
+        "mode": "FULL",
+        "real_tokens": 2,
+        "padded_tokens": 2,
+        "steps": 1
+      },
+      {
+        "phase": "decode",
+        "mode": "FULL",
+        "real_tokens": 3,
+        "padded_tokens": 4,
+        "steps": 1
+      },
+      {
+        "phase": "decode",
+        "mode": "FULL",
+        "real_tokens": 4,
+        "padded_tokens": 4,
+        "steps": 1
+      },
+      {
+        "phase": "prefill_or_mixed",
+        "mode": "PIECEWISE",
+        "real_tokens": 24,
+        "padded_tokens": 64,
+        "steps": 1
+      },
+      {
+        "phase": "prefill_or_mixed",
+        "mode": "PIECEWISE",
+        "real_tokens": 345,
+        "padded_tokens": 512,
+        "steps": 1
+      }
+    ]
+  },
+  "median_output_tokens_per_second": 2903.0732906840926,
+  "graph_evidence": {
+    "worker_mode": "VLLM_COMPILE",
+    "use_breakable_cudagraph": false,
+    "compiler_markers": [
+      "Dynamo bytecode transform time"
+    ],
+    "phase_steps_by_trial": [
+      {
+        "decode/FULL": 1022,
+        "prefill_or_mixed/PIECEWISE": 75
+      },
+      {
+        "decode/FULL": 1022,
+        "prefill_or_mixed/PIECEWISE": 75
+      },
+      {
+        "decode/FULL": 1022,
+        "prefill_or_mixed/PIECEWISE": 76
+      }
+    ]
+  },
+  "checkpoint_verification": {
+    "model": "Jakemu/Qwen3.5-35B-A3B-int8-g128-mtp",
+    "revision": "331d7db90ac4b9768c3f4a7bcd64d3b29bb9d388",
+    "verified_files": 35,
+    "shards": 22,
+    "sha256": "c8e0fa87087b5894d92335863f6ca7b8f59612bd116b43839a3d8c22a0f37b08"
+  },
+  "environment": {
+    "gpu": "NVIDIA A100 80GB PCIe",
+    "memory_bytes": 85125496832,
+    "cuda": "13.0",
+    "image": "vllm/vllm-openai:v0.34.0",
+    "amd64_manifest": "sha256:cf5b2fdd087eb4f6d261736967cc5cde974bd22ff4df50365f8fa419b6b4c484",
+    "packages": {
+      "vllm": "0.34.0",
+      "torch": "2.14.0",
+      "triton": "3.8.0",
+      "transformers": "5.22.2",
+      "compressed-tensors": "0.17.0",
+      "safetensors": "0.8.0",
+      "flashinfer-python": "0.7.3",
+      "huggingface-hub": "2.4.0",
+      "nvidia-cutlass-dsl": "4.8.0"
+    },
+    "provider": "Vast.ai",
+    "source_sha256": {
+      "bench.py": "ccdb6e9d0a7127dce8f224d9c963e332e0b896e2b190426be7d7cae0e5997bc7",
+      "repack_qwen35.py": "a5d73e55477e2a3fbb6cb36c66aa74c9872c25d67d5a055d2052f546cde68ec2",
+      "qwen35-reference-tokens.json": "66bd853f504b956d7922ede69179a64a62d9e47fd4f1b670b1e73e77d268a661",
+      "benchmarks/a100/qwen35_compile_worker.py": "9b6bff9fdabd57c0afe66f705c09a8929045ddd99cf488fa0d12d4df7190fd39"
+    },
+    "VLLM_USE_BREAKABLE_CUDAGRAPH": "0"
+  },
+  "checkpoint_repack": {
+    "source_target_tensors": 1023,
+    "passthrough_bfloat16_tensors": 303,
+    "passthrough_float32_tensors": 60,
+    "copied_bf16_group_scales": 262635520,
+    "verified_int8_codes": 33617346560,
+    "excluded_mtp_tensors": 29,
+    "output_tensors": 93273,
+    "output_tensor_bytes": 36229650976
+  },
+  "input_artifact_sha256": {
+    "vllm-bench.json": "361f49ea51c30650176ff59c2fccd6b9056077460218623b078d54f42833a689",
+    "bench.log": "3a3bbf9fc1df81a404332a3221557502bb429d7b0edf139f4b06b26644f04c95",
+    "environment.json": "dcecd8cebda4dbf6d7492a59d42e89818ef161cfaf243e83cf7f5cfb437cf4a9",
+    "checkpoint.json": "2c249da3d37661ebc282b55db0f23a5e523b29c307073c92f2d1f8dddd30dbd1",
+    "stock-source-sha256.txt": "ca3568b7df2d3654f3074aa9672e8cf18ce18ccd78d8a31479b284713702c98d",
+    "repack.json": "f47a40a05f2965bf3974e0cde9e3b40b97702b58b9d5f1096a372cd34bed6f4b"
+  }
+}

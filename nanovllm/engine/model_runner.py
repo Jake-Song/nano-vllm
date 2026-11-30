@@ -1,4 +1,5 @@
 import pickle
+from math import ceil
 import torch
 import torch.distributed as dist
 from multiprocessing.synchronize import Event
@@ -10,6 +11,10 @@ from nanovllm.models.qwen3 import Qwen3ForCausalLM
 from nanovllm.layers.sampler import Sampler
 from nanovllm.utils.context import set_context, get_context, reset_context
 from nanovllm.utils.loader import load_model
+
+
+def _to_device(values, dtype):
+    return torch.tensor(values, device="cpu", dtype=dtype, pin_memory=True).cuda(non_blocking=True)
 
 
 class ModelRunner:
@@ -28,12 +33,36 @@ class ModelRunner:
         default_dtype = torch.get_default_dtype()
         torch.set_default_dtype(hf_config.dtype)
         torch.set_default_device("cuda")
-        self.model = Qwen3ForCausalLM(hf_config)
-        load_model(self.model, config.model)
+        if config.is_qwen35_moe:
+            from nanovllm.models.qwen35_moe import Qwen35MoeRuntime
+
+            self.model = Qwen35MoeRuntime(config.model, fused_dense_int8=config.fused_dense_int8)
+            if config.compile_cudagraph:
+                from torch._dynamo.utils import counters
+                from torch._inductor import metrics
+
+                graphs = counters["stats"]["unique_graphs"]
+                kernels = metrics.generated_kernel_count
+                self.model.prepare_compiled(config.max_num_batched_tokens, config.max_num_seqs)
+                self.model_compilation = dict(
+                    dynamo_unique_graphs=counters["stats"]["unique_graphs"] - graphs,
+                    inductor_generated_kernels=metrics.generated_kernel_count - kernels,
+                )
+                if not self.model_compilation["dynamo_unique_graphs"]:
+                    raise RuntimeError("Qwen3.5 graph preparation did not compile the model FFN")
+            # Profile with as many simultaneous recurrent states as can possibly fit.
+            torch.cuda.empty_cache()
+            free, total = torch.cuda.mem_get_info()
+            budget = free - int(total * (1 - config.gpu_memory_utilization))
+            config.num_state_slots = self.hybrid_capacity(budget)
+            self.model.allocate_states(config.num_state_slots)
+        else:
+            self.model = Qwen3ForCausalLM(hf_config)
+            load_model(self.model, config.model)
         self.sampler = Sampler()
         self.warmup_model()
         self.allocate_kv_cache()
-        if not self.enforce_eager:
+        if not self.enforce_eager and not config.is_qwen35_moe:
             self.capture_cudagraph()
         torch.set_default_device("cpu")
         torch.set_default_dtype(default_dtype)
@@ -53,7 +82,7 @@ class ModelRunner:
             dist.barrier()
             if self.rank == 0:
                 self.shm.unlink()
-        if not self.enforce_eager:
+        if not self.enforce_eager and not self.config.is_qwen35_moe:
             del self.graphs, self.graph_pool
         torch.cuda.synchronize()
         dist.destroy_process_group()
@@ -93,12 +122,38 @@ class ModelRunner:
         torch.cuda.reset_peak_memory_stats()
         max_num_batched_tokens, max_model_len = self.config.max_num_batched_tokens, self.config.max_model_len
         seq_len = min(max_num_batched_tokens, max_model_len)
-        num_seqs = min(max_num_batched_tokens // seq_len, self.config.max_num_seqs)
-        seqs = [Sequence([0] * seq_len) for _ in range(num_seqs)]
-        for seq in seqs:
-            seq.num_scheduled_tokens = seq_len
-        self.run(seqs, True)
+        limit = self.config.num_state_slots if self.config.is_qwen35_moe else self.config.max_num_seqs
+        num_seqs = min(max_num_batched_tokens // seq_len, limit)
+        batch_sizes = [num_seqs]
+        if self.config.is_qwen35_moe:
+            # Many short prefills exercise the per-request logits, sampler, and GDN scratch.
+            short_batch = min(max_num_batched_tokens, limit)
+            if short_batch > num_seqs:
+                batch_sizes.append(short_batch)
+        for size in batch_sizes:
+            length = min(max_num_batched_tokens // size, seq_len)
+            seqs = [Sequence([0] * length) for _ in range(size)]
+            for index, seq in enumerate(seqs):
+                seq.num_scheduled_tokens = length
+                if self.config.is_qwen35_moe:
+                    seq.state_slot = index
+            self.run(seqs, True)
         torch.cuda.empty_cache()
+
+    def kv_block_bytes(self):
+        config = self.config.hf_config
+        heads = config.num_key_value_heads // self.world_size
+        dim = getattr(config, "head_dim", config.hidden_size // config.num_attention_heads)
+        layers = self.model.num_full_layers if self.config.is_qwen35_moe else config.num_hidden_layers
+        return 2 * layers * self.block_size * heads * dim * config.dtype.itemsize
+
+    def hybrid_capacity(self, budget):
+        blocks_per_sequence = ceil(self.config.max_model_len / self.block_size)
+        bytes_per_sequence = self.model.state_bytes_per_slot + blocks_per_sequence * self.kv_block_bytes()
+        count = min(self.config.max_num_seqs, budget // bytes_per_sequence)
+        if count < 1:
+            raise RuntimeError("Insufficient GPU cache budget for one Qwen3.5 MoE sequence")
+        return count
 
     def allocate_kv_cache(self):
         config = self.config
@@ -109,21 +164,43 @@ class ModelRunner:
         current = torch.cuda.memory_stats()["allocated_bytes.all.current"]
         num_kv_heads = hf_config.num_key_value_heads // self.world_size
         head_dim = getattr(hf_config, "head_dim", hf_config.hidden_size // hf_config.num_attention_heads)
-        block_bytes = 2 * hf_config.num_hidden_layers * self.block_size * num_kv_heads * head_dim * hf_config.dtype.itemsize
-        config.num_kvcache_blocks = int(total * config.gpu_memory_utilization - used - peak + current) // block_bytes
+        available = int(total * config.gpu_memory_utilization - used - peak + current)
+        layers = hf_config.num_hidden_layers
+        if config.is_qwen35_moe:
+            layers = self.model.num_full_layers
+            # The profiling pool is still resident and is part of the final cache budget.
+            available += config.num_state_slots * self.model.state_bytes_per_slot
+            slots = min(config.num_state_slots, self.hybrid_capacity(available))
+            if slots < config.num_state_slots:
+                self.model.allocate_states(0)
+                self.model.allocate_states(slots)
+            config.num_state_slots = slots
+            config.num_kvcache_blocks = slots * ceil(config.max_model_len / self.block_size)
+        else:
+            config.num_kvcache_blocks = available // self.kv_block_bytes()
         assert config.num_kvcache_blocks > 0
-        self.kv_cache = torch.empty(2, hf_config.num_hidden_layers, config.num_kvcache_blocks, self.block_size, num_kv_heads, head_dim)
+        self.kv_cache = torch.empty(2, layers, config.num_kvcache_blocks, self.block_size, num_kv_heads, head_dim)
         layer_id = 0
         for module in self.model.modules():
             if hasattr(module, "k_cache") and hasattr(module, "v_cache"):
                 module.k_cache = self.kv_cache[0, layer_id]
                 module.v_cache = self.kv_cache[1, layer_id]
                 layer_id += 1
+        assert layer_id == layers
+
+    def state_context(self, seqs, is_prefill):
+        if not self.config.is_qwen35_moe:
+            return {}
+        return dict(
+            state_slots=_to_device([seq.state_slot for seq in seqs], torch.int32),
+            state_reset_mask=_to_device([is_prefill and seq.num_cached_tokens == 0 for seq in seqs], torch.bool),
+            prefill_lengths=tuple(seq.num_scheduled_tokens for seq in seqs) if is_prefill else (),
+        )
 
     def prepare_block_tables(self, seqs: list[Sequence]):
         max_len = max(len(seq.block_table) for seq in seqs)
         block_tables = [seq.block_table + [-1] * (max_len - len(seq.block_table)) for seq in seqs]
-        block_tables = torch.tensor(block_tables, dtype=torch.int32, pin_memory=True).cuda(non_blocking=True)
+        block_tables = _to_device(block_tables, torch.int32)
         return block_tables
 
     def prepare_prefill(self, seqs: list[Sequence]):
@@ -161,12 +238,13 @@ class ModelRunner:
                 slot_mapping.extend(range(slot_start, slot_end))
         if cu_seqlens_k[-1] > cu_seqlens_q[-1]:    # prefix cache
             block_tables = self.prepare_block_tables(seqs)
-        input_ids = torch.tensor(input_ids, dtype=torch.int64, pin_memory=True).cuda(non_blocking=True)
-        positions = torch.tensor(positions, dtype=torch.int64, pin_memory=True).cuda(non_blocking=True)
-        cu_seqlens_q = torch.tensor(cu_seqlens_q, dtype=torch.int32, pin_memory=True).cuda(non_blocking=True)
-        cu_seqlens_k = torch.tensor(cu_seqlens_k, dtype=torch.int32, pin_memory=True).cuda(non_blocking=True)
-        slot_mapping = torch.tensor(slot_mapping, dtype=torch.int32, pin_memory=True).cuda(non_blocking=True)
-        set_context(True, cu_seqlens_q, cu_seqlens_k, max_seqlen_q, max_seqlen_k, slot_mapping, None, block_tables)
+        input_ids = _to_device(input_ids, torch.int64)
+        positions = _to_device(positions, torch.int64)
+        cu_seqlens_q = _to_device(cu_seqlens_q, torch.int32)
+        cu_seqlens_k = _to_device(cu_seqlens_k, torch.int32)
+        slot_mapping = _to_device(slot_mapping, torch.int32)
+        set_context(True, cu_seqlens_q, cu_seqlens_k, max_seqlen_q, max_seqlen_k, slot_mapping, None, block_tables,
+                    **self.state_context(seqs, True))
         return input_ids, positions
 
     def prepare_decode(self, seqs: list[Sequence]):
@@ -179,22 +257,23 @@ class ModelRunner:
             positions.append(len(seq) - 1)
             context_lens.append(len(seq))
             slot_mapping.append(seq.block_table[-1] * self.block_size + seq.last_block_num_tokens  - 1)
-        input_ids = torch.tensor(input_ids, dtype=torch.int64, pin_memory=True).cuda(non_blocking=True)
-        positions = torch.tensor(positions, dtype=torch.int64, pin_memory=True).cuda(non_blocking=True)
-        slot_mapping = torch.tensor(slot_mapping, dtype=torch.int32, pin_memory=True).cuda(non_blocking=True)
-        context_lens = torch.tensor(context_lens, dtype=torch.int32, pin_memory=True).cuda(non_blocking=True)
+        input_ids = _to_device(input_ids, torch.int64)
+        positions = _to_device(positions, torch.int64)
+        slot_mapping = _to_device(slot_mapping, torch.int32)
+        context_lens = _to_device(context_lens, torch.int32)
         block_tables = self.prepare_block_tables(seqs)
-        set_context(False, slot_mapping=slot_mapping, context_lens=context_lens, block_tables=block_tables)
+        set_context(False, slot_mapping=slot_mapping, context_lens=context_lens, block_tables=block_tables,
+                    **self.state_context(seqs, False))
         return input_ids, positions
 
     def prepare_sample(self, seqs: list[Sequence]):
         temperatures = [seq.temperature for seq in seqs]
-        temperatures = torch.tensor(temperatures, dtype=torch.float32, pin_memory=True).cuda(non_blocking=True)
+        temperatures = _to_device(temperatures, torch.float32)
         return temperatures
 
     @torch.inference_mode()
     def run_model(self, input_ids: torch.Tensor, positions: torch.Tensor, is_prefill: bool):
-        if is_prefill or self.enforce_eager or input_ids.size(0) > 512:
+        if self.config.is_qwen35_moe or is_prefill or self.enforce_eager or input_ids.size(0) > 512:
             return self.model.compute_logits(self.model(input_ids, positions))
         else:
             bs = input_ids.size(0)

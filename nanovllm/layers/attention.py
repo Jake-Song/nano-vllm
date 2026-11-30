@@ -3,8 +3,32 @@ from torch import nn
 import triton
 import triton.language as tl
 
-from flash_attn import flash_attn_varlen_func, flash_attn_with_kvcache
 from nanovllm.utils.context import get_context
+
+try:
+    from flash_attn import flash_attn_varlen_func, flash_attn_with_kvcache
+    FLASH_ATTENTION_PACKAGE = "flash-attn"
+except ImportError:
+    from vllm.vllm_flash_attn import flash_attn_varlen_func as _vllm_varlen
+
+    FLASH_ATTENTION_PACKAGE = "vllm-flash-attn/FA2"
+
+    def flash_attn_varlen_func(q, k, v, *, max_seqlen_q, cu_seqlens_q, max_seqlen_k,
+                               cu_seqlens_k, softmax_scale, causal, block_table=None):
+        # vLLM's FA2 binding takes individual key lengths when reading a page table.
+        lengths = ({"cu_seqlens_k": cu_seqlens_k} if block_table is None
+                   else {"seqused_k": cu_seqlens_k.diff()})
+        return _vllm_varlen(q, k, v, max_seqlen_q=max_seqlen_q, cu_seqlens_q=cu_seqlens_q,
+                            max_seqlen_k=max_seqlen_k, block_table=block_table, fa_version=2,
+                            softmax_scale=softmax_scale, causal=causal, **lengths)
+
+    def flash_attn_with_kvcache(q, k_cache, v_cache, *, cache_seqlens, block_table, softmax_scale, causal):
+        # One query per sequence. K and V were already written by store_kvcache.
+        rows = torch.arange(q.size(0) + 1, device=q.device, dtype=torch.int32)
+        out = _vllm_varlen(q.squeeze(1), k_cache, v_cache, max_seqlen_q=1, cu_seqlens_q=rows,
+                           max_seqlen_k=block_table.size(1) * k_cache.size(1), seqused_k=cache_seqlens,
+                           block_table=block_table, fa_version=2, softmax_scale=softmax_scale, causal=causal)
+        return out.unsqueeze(1)
 
 
 @triton.jit
