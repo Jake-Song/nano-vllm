@@ -1,4 +1,4 @@
-"""Losslessly pack the infer-opt Qwen3.5 MoE target for vLLM compressed-tensors."""
+"""Losslessly pack an infer-opt Qwen3.5 dense or MoE target for vLLM compressed-tensors."""
 
 import argparse
 import json
@@ -91,8 +91,9 @@ def convert(source, dest):
     if spec["format"] != "infer_opt.int8" or spec.get("tied"):
         raise ValueError("Expected an untied infer_opt.int8 checkpoint")
     raw = json.loads((source / "config.json").read_text())
-    if raw.get("model_type") != "qwen3_5_moe":
-        raise ValueError("Expected Qwen3.5 MoE")
+    architectures = {"qwen3_5": "Qwen3_5ForCausalLM", "qwen3_5_moe": "Qwen3_5MoeForCausalLM"}
+    if raw.get("model_type") not in architectures:
+        raise ValueError("Expected a Qwen3.5 dense or MoE checkpoint")
     modules = {k: v for k, v in spec["modules"].items() if not k.startswith("mtp.")}
     consumed = {k: set() for k in modules}
     ignore = set()
@@ -133,7 +134,7 @@ def convert(source, dest):
         if consumed[name] != expected:
             raise ValueError(f"Missing quantized tensors in {name}: {expected - consumed[name]}")
     config = raw["text_config"].copy()
-    config.update(architectures=["Qwen3_5MoeForCausalLM"], tie_word_embeddings=raw["tie_word_embeddings"],
+    config.update(architectures=[architectures[raw["model_type"]]], tie_word_embeddings=raw["tie_word_embeddings"],
                   mtp_num_hidden_layers=0)
     scheme = dict(num_bits=8, type="int", strategy="group", group_size=128, symmetric=True, dynamic=False)
     config["quantization_config"] = dict(

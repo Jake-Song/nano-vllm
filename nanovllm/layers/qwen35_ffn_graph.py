@@ -1,4 +1,4 @@
-"""Compiled, token-bucketed CUDA graphs for the row-independent Qwen3.5 MoE FFN."""
+"""Compiled, token-bucketed CUDA graphs for Qwen3.5 dense and MoE FFNs."""
 
 from bisect import bisect_left
 from time import perf_counter
@@ -9,6 +9,7 @@ from torch.nn import functional as F
 from infer_opt.moe_kernels import selected_int8_experts
 from infer_opt.moe_prefill import grouped_int8_experts_op
 from infer_opt.quant import int8_linear
+from nanovllm.layers.qwen35_bf16_experts import bf16_experts
 
 
 @torch.library.custom_op("nanovllm::qwen35_topk", mutates_args=())
@@ -25,19 +26,25 @@ def _fake_router(x, w, top_k):
     return x.new_empty(shape, dtype=torch.int64), x.new_empty(shape)
 
 
+def _post_attention_norm(residual, norm, eps):
+    x = residual.float()
+    return (x * torch.rsqrt(x.square().mean(-1, keepdim=True) + eps) * (1 + norm.float())).to(residual.dtype)
+
+
 def _block(hidden, attention, norm, router, gu, gs, down, ds, sg, sgs, su, sus,
            sd, sds, shared_router, eps, top_k):
     residual = hidden + attention
-    x = residual.float()
-    x = (x * torch.rsqrt(x.square().mean(-1, keepdim=True) + eps) * (1 + norm.float())).to(hidden.dtype)
+    x = _post_attention_norm(residual, norm, eps)
     ids, weights = _router(x, router, top_k)
-    if x.size(0) <= 5:
+    if gs is None:
+        routed = bf16_experts(x, ids, weights, gu, down)
+    elif x.size(0) <= 5:
         routed = selected_int8_experts(x, ids, weights, gu, gs, down, ds)
     else:
         routed = grouped_int8_experts_op(x, ids, weights, gu, gs, down, ds, 32, 128, 0, 4)
-    gate = int8_linear(x, sg, sgs)
-    up = int8_linear(x, su, sus)
-    shared = int8_linear(F.silu(gate) * up, sd, sds)
+    gate = _linear(x, sg, sgs)
+    up = _linear(x, su, sus)
+    shared = _linear(F.silu(gate) * up, sd, sds)
     shared = shared * F.linear(x, shared_router).sigmoid()
     return residual + (routed + shared)
 
@@ -48,11 +55,30 @@ def _layer_args(layer):
     shared = moe.shared_expert
     return (
         layer.post_attention_layernorm.weight, moe.gate.weight, experts.gate_up_proj,
-        experts.gate_up_scale, experts.down_proj, experts.down_scale,
-        shared.gate_proj.weight, shared.gate_proj.scale, shared.up_proj.weight,
-        shared.up_proj.scale, shared.down_proj.weight, shared.down_proj.scale,
+        getattr(experts, "gate_up_scale", None), experts.down_proj, getattr(experts, "down_scale", None),
+        shared.gate_proj.weight, getattr(shared.gate_proj, "scale", None), shared.up_proj.weight,
+        getattr(shared.up_proj, "scale", None), shared.down_proj.weight, getattr(shared.down_proj, "scale", None),
         moe.shared_expert_gate.weight, layer.post_attention_layernorm.eps, moe.top_k,
     )
+
+
+def _linear(x, weight, scale):
+    return F.linear(x, weight) if scale is None else int8_linear(x, weight, scale)
+
+
+def _dense_block(hidden, attention, norm, gate, gs, up, us, down, ds, eps):
+    residual = hidden + attention
+    x = _post_attention_norm(residual, norm, eps)
+    activated = F.silu(_linear(x, gate, gs)) * _linear(x, up, us)
+    return residual + _linear(activated, down, ds)
+
+
+def _dense_layer_args(layer):
+    mlp = layer.mlp
+    norm = layer.post_attention_layernorm
+    return (norm.weight, mlp.gate_proj.weight, getattr(mlp.gate_proj, "scale", None),
+            mlp.up_proj.weight, getattr(mlp.up_proj, "scale", None),
+            mlp.down_proj.weight, getattr(mlp.down_proj, "scale", None), norm.eps)
 
 
 class Qwen35FFNGraphs:
@@ -73,9 +99,17 @@ class Qwen35FFNGraphs:
         }
         # The manually captured graph owns replay. Inductor compiles/fuses the FFN
         # while preserving eager low-precision cast boundaries in pointwise math.
-        compiled = torch.compile(_block, fullgraph=True, dynamic=False, backend="inductor",
+        if model.config.num_experts:
+            block, layer_args = _block, _layer_args
+            weight_format = "W8A16" if hasattr(model.layers[0].mlp.experts, "gate_up_scale") else "BF16"
+            self.ffn_kind = f"routed and shared {weight_format} MoE FFN"
+        else:
+            block, layer_args = _dense_block, _dense_layer_args
+            self.ffn_kind = ("dense W8A16 FFN" if hasattr(model.layers[0].mlp.gate_proj, "scale")
+                             else "dense BF16 FFN")
+        compiled = torch.compile(block, fullgraph=True, dynamic=False, backend="inductor",
                                  options={"triton.cudagraphs": False, "emulate_precision_casts": True})
-        args = [_layer_args(layer) for layer in model.layers]
+        args = [layer_args(layer) for layer in model.layers]
         stream = torch.cuda.Stream()
         stream.wait_stream(torch.cuda.current_stream())
         pool = torch.cuda.graph_pool_handle()
@@ -124,7 +158,7 @@ class Qwen35FFNGraphs:
 
     def stats(self):
         return {
-            "scope": "post-attention residual + RMSNorm + routed and shared W8A16 MoE FFN + residual",
+            "scope": f"post-attention residual + RMSNorm + {self.ffn_kind} + residual",
             "compiler": "torch.compile/inductor/fullgraph",
             "cudagraph_mode": "piecewise",
             "captured_graphs": len(self.graphs),

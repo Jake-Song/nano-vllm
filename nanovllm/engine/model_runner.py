@@ -33,10 +33,10 @@ class ModelRunner:
         default_dtype = torch.get_default_dtype()
         torch.set_default_dtype(hf_config.dtype)
         torch.set_default_device("cuda")
-        if config.is_qwen35_moe:
-            from nanovllm.models.qwen35_moe import Qwen35MoeRuntime
+        if config.is_qwen35:
+            from nanovllm.models.qwen35_moe import Qwen35Runtime
 
-            self.model = Qwen35MoeRuntime(config.model, fused_dense_int8=config.fused_dense_int8)
+            self.model = Qwen35Runtime(config.model, fused_dense_int8=config.fused_dense_int8)
             if config.compile_cudagraph:
                 from torch._dynamo.utils import counters
                 from torch._inductor import metrics
@@ -54,7 +54,7 @@ class ModelRunner:
             torch.cuda.empty_cache()
             free, total = torch.cuda.mem_get_info()
             budget = free - int(total * (1 - config.gpu_memory_utilization))
-            config.num_state_slots = self.hybrid_capacity(budget)
+            config.num_state_slots, _ = self.hybrid_capacity(budget, config.max_num_seqs)
             self.model.allocate_states(config.num_state_slots)
         else:
             self.model = Qwen3ForCausalLM(hf_config)
@@ -62,7 +62,7 @@ class ModelRunner:
         self.sampler = Sampler()
         self.warmup_model()
         self.allocate_kv_cache()
-        if not self.enforce_eager and not config.is_qwen35_moe:
+        if not self.enforce_eager and not config.is_qwen35:
             self.capture_cudagraph()
         torch.set_default_device("cpu")
         torch.set_default_dtype(default_dtype)
@@ -82,7 +82,7 @@ class ModelRunner:
             dist.barrier()
             if self.rank == 0:
                 self.shm.unlink()
-        if not self.enforce_eager and not self.config.is_qwen35_moe:
+        if not self.enforce_eager and not self.config.is_qwen35:
             del self.graphs, self.graph_pool
         torch.cuda.synchronize()
         dist.destroy_process_group()
@@ -122,10 +122,10 @@ class ModelRunner:
         torch.cuda.reset_peak_memory_stats()
         max_num_batched_tokens, max_model_len = self.config.max_num_batched_tokens, self.config.max_model_len
         seq_len = min(max_num_batched_tokens, max_model_len)
-        limit = self.config.num_state_slots if self.config.is_qwen35_moe else self.config.max_num_seqs
+        limit = self.config.num_state_slots if self.config.is_qwen35 else self.config.max_num_seqs
         num_seqs = min(max_num_batched_tokens // seq_len, limit)
         batch_sizes = [num_seqs]
-        if self.config.is_qwen35_moe:
+        if self.config.is_qwen35:
             # Many short prefills exercise the per-request logits, sampler, and GDN scratch.
             short_batch = min(max_num_batched_tokens, limit)
             if short_batch > num_seqs:
@@ -135,7 +135,7 @@ class ModelRunner:
             seqs = [Sequence([0] * length) for _ in range(size)]
             for index, seq in enumerate(seqs):
                 seq.num_scheduled_tokens = length
-                if self.config.is_qwen35_moe:
+                if self.config.is_qwen35:
                     seq.state_slot = index
             self.run(seqs, True)
         torch.cuda.empty_cache()
@@ -144,16 +144,24 @@ class ModelRunner:
         config = self.config.hf_config
         heads = config.num_key_value_heads // self.world_size
         dim = getattr(config, "head_dim", config.hidden_size // config.num_attention_heads)
-        layers = self.model.num_full_layers if self.config.is_qwen35_moe else config.num_hidden_layers
+        layers = self.model.num_full_layers if self.config.is_qwen35 else config.num_hidden_layers
         return 2 * layers * self.block_size * heads * dim * config.dtype.itemsize
 
-    def hybrid_capacity(self, budget):
+    def hybrid_capacity(self, budget, slot_limit):
         blocks_per_sequence = ceil(self.config.max_model_len / self.block_size)
-        bytes_per_sequence = self.model.state_bytes_per_slot + blocks_per_sequence * self.kv_block_bytes()
-        count = min(self.config.max_num_seqs, budget // bytes_per_sequence)
+        block_bytes = self.kv_block_bytes()
+        state_bytes = self.model.state_bytes_per_slot
+        if self.config.is_qwen35_moe and self.model.quantized:
+            count = budget // (state_bytes + blocks_per_sequence * block_bytes)
+        else:
+            # One maximum-length request must always fit. Other slots can share the
+            # remaining paged KV pool according to their actual prompt/output limits.
+            count = (budget - (blocks_per_sequence - 1) * block_bytes) // (state_bytes + block_bytes)
+        count = min(slot_limit, count)
         if count < 1:
-            raise RuntimeError("Insufficient GPU cache budget for one Qwen3.5 MoE sequence")
-        return count
+            raise RuntimeError("Insufficient GPU cache budget for one Qwen3.5 sequence")
+        blocks = min(count * blocks_per_sequence, (budget - count * state_bytes) // block_bytes)
+        return count, blocks
 
     def allocate_kv_cache(self):
         config = self.config
@@ -166,16 +174,16 @@ class ModelRunner:
         head_dim = getattr(hf_config, "head_dim", hf_config.hidden_size // hf_config.num_attention_heads)
         available = int(total * config.gpu_memory_utilization - used - peak + current)
         layers = hf_config.num_hidden_layers
-        if config.is_qwen35_moe:
+        if config.is_qwen35:
             layers = self.model.num_full_layers
             # The profiling pool is still resident and is part of the final cache budget.
             available += config.num_state_slots * self.model.state_bytes_per_slot
-            slots = min(config.num_state_slots, self.hybrid_capacity(available))
+            slots, blocks = self.hybrid_capacity(available, config.num_state_slots)
             if slots < config.num_state_slots:
                 self.model.allocate_states(0)
                 self.model.allocate_states(slots)
             config.num_state_slots = slots
-            config.num_kvcache_blocks = slots * ceil(config.max_model_len / self.block_size)
+            config.num_kvcache_blocks = blocks
         else:
             config.num_kvcache_blocks = available // self.kv_block_bytes()
         assert config.num_kvcache_blocks > 0
@@ -189,7 +197,7 @@ class ModelRunner:
         assert layer_id == layers
 
     def state_context(self, seqs, is_prefill):
-        if not self.config.is_qwen35_moe:
+        if not self.config.is_qwen35:
             return {}
         return dict(
             state_slots=_to_device([seq.state_slot for seq in seqs], torch.int32),
@@ -273,7 +281,7 @@ class ModelRunner:
 
     @torch.inference_mode()
     def run_model(self, input_ids: torch.Tensor, positions: torch.Tensor, is_prefill: bool):
-        if self.config.is_qwen35_moe or is_prefill or self.enforce_eager or input_ids.size(0) > 512:
+        if self.config.is_qwen35 or is_prefill or self.enforce_eager or input_ids.size(0) > 512:
             return self.model.compute_logits(self.model(input_ids, positions))
         else:
             bs = input_ids.size(0)

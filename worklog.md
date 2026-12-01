@@ -184,3 +184,71 @@ python benchmarks/a100/profile_qwen35_dense.py --model "$checkpoint" --output mi
 원시 결과를 회수하고 검증한 뒤 인스턴스 `63351973`을 다시 중지했다. Vast.ai에서 상태 `stopped`와 190GB 볼륨 보관을 확인했다.
 
 이후 사용자 요청으로 인스턴스 `63351973`을 영구 삭제하고 Vast.ai 계정의 인스턴스 목록에서 제거된 것을 확인했다.
+
+## Qwen3.5-27B dense · INT8와 비양자화 BF16
+
+Vast.ai의 같은 NVIDIA A100 PCIe 80GB 한 장에서 nano-vLLM과 vLLM 0.34.0의 텍스트 생성 성능을 측정했다. group-128 W8A16 체크포인트와 그 체크포인트를 만들 때 사용한 공식 BF16 리비전을 비교했다. W8A16에서는 원래 INT8 코드 24,326,963,200개와 BF16 스케일 190,054,400개를 그대로 보존해 vLLM용으로 재배열했다. BF16에서는 두 엔진 모두 원본 체크포인트를 직접 읽었다. 원본 텍스트 가중치에는 BF16 원소 26,895,990,016개와 FP32 원소 8,448개가 있다. [W8A16 리비전](https://huggingface.co/Jakemu/Qwen3.5-27B-int8-g128-mtp/tree/e41d469d00ef99639f592c1cfc5ab6e0a9db75bf) · [공식 BF16 리비전](https://huggingface.co/Qwen/Qwen3.5-27B/tree/fc05daec18b0a78c049392ed2e771dde82bdf654)
+
+네 조합 모두 컴파일과 CUDA 그래프를 켜고 MTP와 prefix caching을 껐다. 시드 0으로 0~10,000 사이의 토큰 ID를 뽑아 만든 합성 요청 256개를 한꺼번에 제출했다. 회차마다 입력 142,827토큰과 출력 133,966토큰을 처리했다. 입력과 출력은 요청당 각각 100~1,024토큰이었다. 동시 요청 한도는 80개, 스텝당 토큰 한도는 2,048개, 최대 컨텍스트는 4,096토큰, GPU 메모리 예산은 90%였다. 샘플링 온도는 0.6이었고 지정된 길이까지 생성했다. 모델 로딩, 컴파일, 그래프 캡처, 워밍업을 마친 뒤 엔진별로 3회 측정했다.
+
+| 가중치 | 엔진 | 3회 출력 tok/s | 중앙값 tok/s | 전체 시간 (초) | TTFT p50 / p95 (초) | TPOT p50 / p95 (ms) | 최대 VRAM (MiB) |
+|---|---|---|---:|---:|---:|---:|---:|
+| W8A16 | nano-vLLM | 280.19 / 280.36 / 280.30 | 280.30 | 477.95 | 131.60 / 314.16 | 238.75 / 254.57 | 62,747 |
+| W8A16 | vLLM | 745.17 / 744.35 / 744.11 | 744.35 | 179.98 | 60.95 / 137.71 | 98.96 / 113.76 | 72,081 |
+| BF16 | nano-vLLM | 453.50 / 448.99 / 454.89 | 453.50 | 295.41 | 80.91 / 188.78 | 140.87 / 155.31 | 72,941 |
+| BF16 | vLLM | 730.79 / 729.94 / 730.97 | 730.79 | 183.32 | 56.21 / 127.39 | 89.37 / 99.68 | 72,053 |
+
+전체 시간과 지연 값은 3회 중앙값이다. TTFT는 요청을 제출한 뒤 첫 토큰까지의 시간이며, 256개 요청이 동시에 들어오므로 대기열 시간도 포함한다. TPOT는 요청별로 첫 토큰부터 마지막 토큰까지 측정한 평균 토큰 간격이다. 최대 VRAM은 각 회차의 측정 구간에서 관측한 최댓값이다. 두 정밀도 모두 참조 구현의 다음 토큰과 nano-vLLM은 45/45, vLLM은 15/15 위치에서 일치했다. nano-vLLM의 최대 KL 발산은 W8A16에서 0.00303, BF16에서 0.00368이었다. [W8A16 측정·검증 JSON](benchmarks/a100/qwen35-27b-dense-int8-g128.json) · [BF16 측정·검증 JSON](benchmarks/a100/qwen35-27b-dense-bf16.json)
+
+vLLM의 출력 처리량은 nano-vLLM 대비 W8A16에서 **2.66배**, BF16에서 **1.61배**였다. nano-vLLM은 BF16에서 W8A16보다 **61.8%** 빨랐고, 두 정밀도의 실제 배치 히스토그램과 그래프 패딩이 일치했다. W8A16 경로는 8행을 넘는 배치에서 가중치를 BF16으로 복원한 뒤 선형층을 실행한다. 2,351개 decode 스텝 중 1,958개가 이 경로를 탔다. 그래프 밖의 attention·Gated DeltaNet 투영 208개만 합쳐도 스텝당 복원 행렬의 논리적 크기가 13.44 GiB다. vLLM은 이 가중치에 Marlin을 사용했다. 개별 커널이 차지한 시간과 실제 메모리 전송량은 별도 계측이 필요하다. [infer-opt 가중치 복원 코드](https://github.com/Jake-Song/infer-opt/blob/1b10044b51af7dd3268fe7b527e5be525db72261/infer_opt/quant.py#L68-L98)
+
+nano-vLLM은 64개 층의 FFN을 각각 그래프로 재생했다. 두 정밀도 모두 회차당 decode 2,351스텝 중 1,356스텝에서 요청 80개를 128행으로 패딩했다. 전체 decode FFN의 패딩은 유효 행 대비 **69.6%**였다. vLLM은 균일한 decode에서 모델 전체를 캡처했고, 패딩은 INT8에서 약 **4.1%**, BF16에서 약 **7.9%**였다. vLLM의 BF16 KV 캐시는 매회 100%까지 사용됐고 요청 선점은 각각 27, 26, 26회였다. INT8의 최고 캐시 사용률은 51.1%였다. vLLM의 INT8 처리량 이득 **1.9%**에는 이 캐시 조건 차이도 반영돼 있다.
+
+원시 로그·실행 스크립트·당시 소스·체크포인트 명세 136개 파일의 SHA-256을 로컬에서 검증했다. 공개 가중치는 위의 고정 리비전과 샤드별 해시로 재현할 수 있다. 중단 전에 생성된 eager 기록은 원시 로그에 보존했다. [27B 원시 실험 자료](benchmarks/a100/qwen35-27b-dense-vast-data.tar.gz)
+
+저장소 루트에서 다음 명령으로 BF16의 회차별 로그를 읽을 수 있다.
+
+```bash
+tar -xOzf benchmarks/a100/qwen35-27b-dense-vast-data.tar.gz bf16/results/nano-compiled.log | tail -n 16
+tar -xOzf benchmarks/a100/qwen35-27b-dense-vast-data.tar.gz bf16/results/vllm-compiled.log | grep '^Trial '
+```
+
+재실행에는 아카이브의 W8A16 소스 `nano/` 또는 BF16 소스 `nano-bf16/`와 `infer-opt/`를 사용한다. 컨테이너는 `vllm/vllm-openai:v0.34.0`이며 설치 버전은 아카이브의 `verified-archive-manifest.json`에 있다. 아래 명령의 `native_model`은 해당 원본 체크포인트 디렉터리다. W8A16의 `vllm_model`은 `python benchmarks/a100/repack_qwen35.py --source "$native_model" --output "$vllm_model"`로 만들고, BF16은 `vllm_model=$native_model`로 설정한다.
+
+```bash
+cd "$nano_src"
+export PYTHONPATH="$nano_src:$infer_opt_src" VLLM_USE_BREAKABLE_CUDAGRAPH=0 OMP_NUM_THREADS=4
+out=$(mktemp -d)
+common=(--compile-cudagraph --num-seqs 256 --max-num-seqs 80 --max-num-batched-tokens 2048 --gpu-memory-utilization 0.9 --repeat 3)
+python benchmarks/a100/validate_qwen35.py --model "$native_model" --compile-cudagraph --output "$out/nano-validation.json" --reference-output "$out/reference.json"
+python bench.py --engine vllm --model "$vllm_model" "${common[@]}" --qwen35-reference "$out/reference.json" --output "$out/vllm-compiled.json"
+python bench.py --engine nano-vllm --model "$native_model" "${common[@]}" --output "$out/nano-compiled.json"
+```
+
+## Qwen3.5-35B-A3B MoE · 비양자화 BF16
+
+이전 MoE INT8 체크포인트가 가리키는 공식 원본 `Qwen/Qwen3.5-35B-A3B`를 사용했다. 40개 층에 각각 256개 routed expert가 있고, 토큰당 8개와 shared expert 1개가 활성화된다. 27B와 같은 Vast.ai A100 PCIe 80GB 한 장에서 텍스트만 생성하고 MTP를 껐다. 두 엔진의 컴파일과 CUDA 그래프를 모두 켰다. [공식 BF16 리비전](https://huggingface.co/Qwen/Qwen3.5-35B-A3B/tree/59d61f3ce65a6d9863b86d2e96597125219dc754) · [기존 INT8 체크포인트의 소스 리비전](https://huggingface.co/Jakemu/Qwen3.5-35B-A3B-int8-g128-mtp/blob/331d7db90ac4b9768c3f4a7bcd64d3b29bb9d388/release_manifest.json)
+
+14개 원본 가중치 샤드의 SHA-256과 인덱스를 대조했다. 텍스트 가중치에는 BF16 원소 34,660,605,888개와 FP32 원소 4,800개가 있다. 27B와 동일한 요청 256개, 입력 142,827토큰, 출력 133,966토큰을 사용했다. 입력 토큰과 목표 출력 길이를 고정했고, 온도 0.6의 샘플링은 엔진별로 수행하므로 생성 이력과 전문가별 부하는 달라질 수 있다. 더 큰 MoE 가중치에 맞춰 두 엔진의 GPU 메모리 예산을 94%로 설정했다. vLLM의 모델 로딩에 64.61 GiB가 들었다.
+
+nano-vLLM은 infer-opt의 라우팅 스케줄과 SwiGLU 및 결과 합산을 재사용하고, BF16 전문가 가중치에는 Triton 그룹 행렬곱을 사용했다. 40개 층의 FFN을 각각 컴파일해 CUDA 그래프로 재생했다. vLLM은 내장 `TritonExperts` 비양자화 경로와 Inductor를 사용했다. 고정한 참조 토큰과 nano-vLLM은 45/45, vLLM은 15/15 위치에서 일치했다. nano-vLLM의 최대 KL 발산은 0.01111이었다. 1·5·80·128행에서 실제 첫 층의 전문가 출력과 참조를 대조한 최대 상대 L2 오차는 0.000772 이하였다. [nano-vLLM의 BF16 전문가 커널](nanovllm/layers/qwen35_bf16_experts.py)
+
+| 동시 요청 상한 | 엔진 | 3회 출력 tok/s | 중앙값 tok/s | 전체 시간 (초) | TTFT p50 / p95 (초) | TPOT p50 / p95 (ms) | 최대 VRAM (MiB) |
+|---:|---|---|---:|---:|---:|---:|---:|
+| 80 | nano-vLLM | 779.98 / 774.64 / 776.48 | 776.48 | 172.53 | 43.43 / 105.58 | 80.98 / 86.67 | 76,293 |
+| 80 | vLLM | 1,464.92 / 1,444.86 / 1,458.00 | 1,458.00 | 91.88 | 29.45 / 67.54 | 39.90 / 41.41 | 76,773 |
+| 48 | nano-vLLM | 664.75 / 663.38 / 664.02 | 664.02 | 201.75 | 62.88 / 142.76 | 60.55 / 63.04 | 74,219 |
+| 48 | vLLM | 1,277.48 / 1,268.01 / 1,270.20 | 1,270.20 | 105.47 | 36.08 / 82.88 | 35.15 / 35.88 | 76,465 |
+
+상한 80개에서 실측 최대 decode 배치는 nano-vLLM 80개, vLLM 68개였다. vLLM의 KV 캐시가 매회 가득 찼고 요청 선점이 차례로 23, 23, 21회 발생했다. 이 조건에서 vLLM 처리량은 nano-vLLM의 **1.88배**였다. 상한을 48개로 낮추자 두 엔진 모두 매회 실제 배치 48개를 채웠고, vLLM 선점은 세 번 모두 0회였다. 이때 vLLM 처리량은 **1.91배**였고 요청별 토큰 간격 중앙값은 **35.15 ms**였다. nano-vLLM의 같은 지표는 **60.55 ms**였다. [두 동시성 조건의 측정·검증 JSON](benchmarks/a100/qwen35-35b-a3b-bf16.json)
+
+48개를 함께 decode할 때 nano-vLLM은 층별 FFN에 128행 그래프를 재생하고 vLLM은 모델 전체에 48행 그래프를 재생했다. nano-vLLM의 회차당 decode 유효 행은 층당 133,710개, 패딩 포함 행은 351,502개로 162.9%가 추가됐다. vLLM 전체 그래프 decode의 추가 행은 약 2.8%였다. 그래프 범위와 패딩 차이는 실행 기록에서 확인했고, 각각의 처리 시간 기여도는 이 측정에서 분리하지 않았다.
+
+MoE 아카이브에 원시 로그, 엔진별 JSON, 실제 사용한 코드, 가중치 해시와 두 실행 스크립트를 보관했다. 재실행에는 27B와 같은 컨테이너에서 아카이브의 `nano-moe-bf16/`와 `infer-opt/`를 사용한다. 위 재실행 예의 `native_model`과 `vllm_model`을 같은 공식 35B 원본에 맞추고, 참조 검증과 벤치마크에 모두 `--gpu-memory-utilization 0.94`를 지정한다. 벤치마크의 `--max-num-seqs`는 각각 80과 48이었다. [35B 원시 실험 자료](benchmarks/a100/qwen35-35b-a3b-bf16-vast-data.tar.gz)
+
+```bash
+tar -xOzf benchmarks/a100/qwen35-35b-a3b-bf16-vast-data.tar.gz moe-bf16/results/nano-matched48.log | grep '^Trial '
+tar -xOzf benchmarks/a100/qwen35-35b-a3b-bf16-vast-data.tar.gz moe-bf16/results/vllm-compiled.log | grep '^Trial '
+```
+
+27B와 35B의 컴파일 측정 24회 모두 워크로드, 입력·출력 토큰 수, 실제 그래프 재생과 원시 JSON을 로컬에서 대조했다. 27B 아카이브의 136개 파일과 35B 아카이브의 90개 파일을 개별 SHA-256으로 검증했다. 압축 파일 SHA-256은 각각 `b5b200a27098545da39085678f53efa19391efc7a218c761ea76a81dfb18bc3c`와 `7e972f25b7092466bfbca593fc300c801c7b5822d9a4616a2a4ae59a8d466b6b`다. 검증 뒤 Vast.ai 인스턴스 `63429132`와 150GB 인스턴스 디스크를 삭제했다. Vast.ai 계정 목록에서 인스턴스가 제거된 것을 확인했다.

@@ -1,4 +1,5 @@
 from collections import deque
+from math import ceil
 
 from nanovllm.config import Config
 from nanovllm.engine.sequence import Sequence, SequenceStatus
@@ -13,7 +14,11 @@ class Scheduler:
         self.eos = config.eos
         self.block_size = config.kvcache_block_size
         self.max_model_len = config.max_model_len
-        self.free_state_slots = deque(range(config.num_state_slots)) if config.is_qwen35_moe else None
+        self.free_state_slots = deque(range(config.num_state_slots)) if config.is_qwen35 else None
+        self.unreserved_blocks = None
+        full_pool = config.num_state_slots * ceil(self.max_model_len / self.block_size)
+        if config.is_qwen35 and config.num_kvcache_blocks < full_pool:
+            self.unreserved_blocks = config.num_kvcache_blocks
         self.block_manager = BlockManager(config.num_kvcache_blocks, config.kvcache_block_size,
                                           enable_prefix_caching=self.free_state_slots is None)
         self.waiting: deque[Sequence] = deque()
@@ -23,9 +28,14 @@ class Scheduler:
         return not self.waiting and not self.running
 
     def add(self, seq: Sequence):
+        if self.unreserved_blocks is not None and seq.max_tokens < 1:
+            raise ValueError("max_tokens must be positive")
         if self.free_state_slots is not None and len(seq) + seq.max_tokens - 1 > self.max_model_len:
             raise ValueError("Requested prompt and generation exceed max_model_len")
         self.waiting.append(seq)
+
+    def reservation_size(self, seq: Sequence):
+        return ceil((seq.num_prompt_tokens + seq.max_tokens - 1) / self.block_size)
 
     def schedule(self) -> tuple[list[Sequence], bool]:
         scheduled_seqs = []
@@ -40,6 +50,8 @@ class Scheduler:
             if not seq.block_table:
                 if self.free_state_slots is not None and not self.free_state_slots:
                     break
+                if self.unreserved_blocks is not None and self.reservation_size(seq) > self.unreserved_blocks:
+                    break
                 num_cached_blocks = self.block_manager.can_allocate(seq)
                 if num_cached_blocks == -1:
                     break
@@ -52,6 +64,8 @@ class Scheduler:
                 self.block_manager.allocate(seq, num_cached_blocks)
                 if self.free_state_slots is not None:
                     seq.state_slot = self.free_state_slots.popleft()
+                if self.unreserved_blocks is not None:
+                    self.unreserved_blocks -= self.reservation_size(seq)
             seq.num_scheduled_tokens = min(num_tokens, remaining)
             num_batched_tokens += seq.num_scheduled_tokens
             if seq.num_cached_tokens + seq.num_scheduled_tokens == seq.num_tokens:
@@ -92,6 +106,8 @@ class Scheduler:
         if self.free_state_slots is not None:
             self.free_state_slots.append(seq.state_slot)
             seq.state_slot = None
+        if self.unreserved_blocks is not None:
+            self.unreserved_blocks += self.reservation_size(seq)
 
     def postprocess(self, seqs: list[Sequence], token_ids: list[int], is_prefill: bool):
         for seq, token_id in zip(seqs, token_ids):

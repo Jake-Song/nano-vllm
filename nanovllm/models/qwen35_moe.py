@@ -1,6 +1,7 @@
-"""Qwen3.5 MoE text generation with paged attention and per-request delta states."""
+"""Qwen3.5 dense and MoE text generation with paged attention and per-request delta states."""
 
 from itertools import accumulate
+from pathlib import Path
 
 import torch
 from torch import nn
@@ -78,15 +79,21 @@ def _delta_attention(layer, hidden, conv_states, recurrent_states, slots, cpu_cu
     return projections.out_proj(out.reshape(n, layer.value_dim))
 
 
-class Qwen35MoeRuntime(nn.Module):
-    """Tensor-parallel size one. The reference model shares the quantized target weights."""
+class Qwen35Runtime(nn.Module):
+    """Tensor-parallel size one. The reference and batched paths share the target weights."""
 
     def __init__(self, path, fused_dense_int8=False):
         super().__init__()
         from infer_opt.qwen3_5 import Qwen3_5ForCausalLM
 
-        self.reference = Qwen3_5ForCausalLM.from_quantized_dir(path, device="cuda", kernels="fla-delta")
-        # Strictly load all checkpoint weights, then release the unused draft head.
+        self.quantized = (Path(path) / "quantization.json").is_file()
+        if self.quantized:
+            self.reference = Qwen3_5ForCausalLM.from_quantized_dir(path, device="cuda", kernels="fla-delta")
+        else:
+            self.reference = Qwen3_5ForCausalLM.from_pretrained_dir(
+                path, device="cuda", dtype=torch.bfloat16, kernels="fla-delta", mtp=False,
+            )
+        # The packed loader also loads the draft head when the checkpoint includes it.
         self.reference.mtp = None
         config = self.reference.config
         self.attention = nn.ModuleDict({
@@ -171,3 +178,6 @@ class Qwen35MoeRuntime(nn.Module):
         if context.is_prefill:
             hidden = hidden.index_select(0, context.cu_seqlens_q[1:] - 1)
         return self.reference.lm_head(hidden)
+
+
+Qwen35MoeRuntime = Qwen35Runtime

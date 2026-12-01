@@ -57,6 +57,7 @@ class CacheUsage:
     peak_fraction: float | None = None
     hybrid_groups: bool = False
     group_capacity_tokens: int | None = None
+    preemptions: int | None = None
 
     def observe(self, fraction):
         if self.peak_fraction is None or fraction > self.peak_fraction:
@@ -66,7 +67,7 @@ class CacheUsage:
         if self.peak_fraction is None:
             raise RuntimeError("No KV cache samples were reported")
         used_blocks = round(self.peak_fraction * self.capacity_blocks)
-        return {
+        stats = {
             "peak_percent": 100 * self.peak_fraction,
             "peak_used_blocks": used_blocks,
             "capacity_blocks": self.capacity_blocks,
@@ -74,6 +75,9 @@ class CacheUsage:
             "peak_used_token_slots": None if self.hybrid_groups else used_blocks * self.block_tokens,
             "capacity_token_slots": self.group_capacity_tokens if self.hybrid_groups else self.capacity_blocks * self.block_tokens,
         }
+        if self.preemptions is not None:
+            stats["preemptions"] = self.preemptions
+        return stats
 
 
 class VramSampler:
@@ -148,10 +152,16 @@ def hybrid_metadata(engine, model):
     infer_dir = Path(infer_opt.__file__).resolve().parent
     checkpoint = Path(model)
     manifest = checkpoint / "release_manifest.json"
+    if not manifest.exists():
+        manifest = checkpoint / "publish_manifest.json"
+    release = json.loads(manifest.read_text()) if manifest.exists() else {}
     commit = checkpoint / ".cache/huggingface/download/config.json.metadata"
     revision = commit.read_text().splitlines()[0] if commit.is_file() else None
     if checkpoint.parent.name == "snapshots":
         revision = checkpoint.name
+    model_id = release.get("repo") or release.get("repo_id")
+    if not model_id and checkpoint.parent.name == "snapshots" and checkpoint.parent.parent.name.startswith("models--"):
+        model_id = checkpoint.parent.parent.name.removeprefix("models--").replace("--", "/")
     packages = {}
     for name in ("flash-attn", "flash-linear-attention", "fla-core", "transformers", "triton"):
         try:
@@ -159,9 +169,10 @@ def hybrid_metadata(engine, model):
         except PackageNotFoundError:
             pass
     return {
-        "model_id": json.loads(manifest.read_text()).get("repo") if manifest.exists() else None,
+        "model_id": model_id,
         "model_revision": revision,
         "mtp": False,
+        "weight_format": "infer_opt.int8" if engine.model_runner.model.quantized else "bfloat16",
         "enforce_eager": config.enforce_eager,
         "state_slots": config.num_state_slots,
         "state_bytes_per_slot": engine.model_runner.model.state_bytes_per_slot,
@@ -426,14 +437,18 @@ def main():
         "CUDA_VISIBLE_DEVICES", "0"
     ).split(",")[0]
     model = str(args.model.expanduser().resolve())
-    stock_qwen35 = False
+    architecture = None
     if args.engine == "vllm":
         raw = json.loads((Path(model) / "config.json").read_text())
-        stock_qwen35 = "Qwen3_5MoeForCausalLM" in raw.get("architectures", [])
+        architecture = next((a for a in raw.get("architectures", []) if a in
+                             ("Qwen3_5MoeForCausalLM", "Qwen3_5ForCausalLM", "Qwen3_5ForConditionalGeneration",
+                              "Qwen3_5MoeForConditionalGeneration")), None)
+    stock_qwen35 = architecture is not None
+    text_only_wrapper = stock_qwen35 and architecture.endswith("ForConditionalGeneration")
     if args.qwen35_reference and not stock_qwen35:
-        parser.error("--qwen35-reference requires a repacked Qwen3_5MoeForCausalLM and --engine vllm")
+        parser.error("--qwen35-reference requires a supported Qwen3.5 checkpoint and --engine vllm")
     if args.vllm_qwen35_model != "auto" and not stock_qwen35:
-        parser.error("--vllm-qwen35-model requires a repacked Qwen3_5MoeForCausalLM and --engine vllm")
+        parser.error("--vllm-qwen35-model requires a supported Qwen3.5 checkpoint and --engine vllm")
     use_compile_model = stock_qwen35 and (args.compile_cudagraph or args.vllm_qwen35_model == "compile-capable")
     engine_config = dict(
         enforce_eager=args.enforce_eager,
@@ -474,6 +489,11 @@ def main():
                     self.cache_usage = cache_usage
 
                 def record(self, scheduler_stats, iteration_stats, mm_cache_stats=None, engine_idx=0):
+                    preemptions = getattr(iteration_stats, "num_preempted_reqs", None)
+                    if preemptions is None:
+                        preemptions = getattr(scheduler_stats, "num_preempted_reqs", None)
+                    if preemptions is not None:
+                        self.cache_usage.preemptions = (self.cache_usage.preemptions or 0) + preemptions
                     if scheduler_stats is not None:
                         self.cache_usage.observe(scheduler_stats.kv_cache_usage)
                         if args.compile_cudagraph and (graph := scheduler_stats.cudagraph_stats) is not None:
@@ -491,6 +511,8 @@ def main():
                     pass
 
             vllm_options = dict(enable_prefix_caching=not stock_qwen35)
+            if text_only_wrapper:
+                vllm_options["language_model_only"] = True
             if stock_qwen35:
                 vllm_options.update(mamba_cache_dtype="bfloat16", mamba_ssm_cache_dtype="float32")
             if use_compile_model:
@@ -558,20 +580,28 @@ def main():
         "slo_ms": slo_ms,
         "trials": [],
     }
-    if args.engine == "nano-vllm" and engine.model_runner.config.is_qwen35_moe:
-        report["qwen35_moe"] = hybrid_metadata(engine, model)
+    if args.engine == "nano-vllm" and engine.model_runner.config.is_qwen35:
+        section = "qwen35_moe" if engine.model_runner.config.is_qwen35_moe else "qwen35_dense"
+        report[section] = hybrid_metadata(engine, model)
+        print(f"Hybrid cache: {report[section]['state_slots']} request slots, {cache_usage.capacity_blocks} KV blocks",
+              flush=True)
         report["engine_config"]["enforce_eager"] = engine.model_runner.config.enforce_eager
     if stock_qwen35:
         model_config = engine.vllm_config.model_config
         dtype = str(model_config.dtype).removeprefix("torch.")
-        report["qwen35_moe"] = dict(architecture="Qwen3_5MoeForCausalLM",
-                                    quantization=model_config.quantization, dtype=dtype,
-                                    kv_cache_dtype=dtype if config.cache_dtype == "auto" else config.cache_dtype,
-                                    mamba_cache_dtype=config.mamba_cache_dtype,
-                                    mamba_ssm_cache_dtype=config.mamba_ssm_cache_dtype,
-                                    mtp=engine.vllm_config.speculative_config is not None,
-                                    enable_prefix_caching=config.enable_prefix_caching,
-                                    kv_cache_max_concurrency=config.kv_cache_max_concurrency)
+        section = "qwen35_moe" if "Moe" in architecture else "qwen35_dense"
+        report[section] = dict(architecture=architecture, quantization=model_config.quantization, dtype=dtype,
+                               kv_cache_dtype=dtype if config.cache_dtype == "auto" else config.cache_dtype,
+                               mamba_cache_dtype=config.mamba_cache_dtype,
+                               mamba_ssm_cache_dtype=config.mamba_ssm_cache_dtype,
+                               mtp=engine.vllm_config.speculative_config is not None,
+                               enable_prefix_caching=config.enable_prefix_caching,
+                               kv_cache_max_concurrency=config.kv_cache_max_concurrency)
+        if text_only_wrapper:
+            mm_config = model_config.multimodal_config
+            if not mm_config or not mm_config.language_model_only:
+                raise RuntimeError("Expected vLLM text-only execution on the original Qwen3.5 checkpoint")
+            report[section]["language_model_only"] = True
     if args.compile_cudagraph and args.engine == "vllm":
         compiled = engine.vllm_config.compilation_config
         if compiled.mode.name != "VLLM_COMPILE" or compiled.backend != "inductor" or compiled.use_breakable_cudagraph:
@@ -592,8 +622,11 @@ def main():
         workers = engine.collective_rpc("benchmark_qwen35_model_info")
         if not workers:
             raise RuntimeError("No worker returned its Qwen3.5 model class")
-        report["qwen35_moe"]["vllm_model_class"] = workers[0]["model_class"]
-        report["qwen35_moe"]["vllm_backbone_class"] = workers[0]["backbone_class"]
+        text_arch = architecture.replace("ForConditionalGeneration", "ForCausalLM")
+        if any(worker["model_class"].rsplit(".", 1)[-1] != text_arch for worker in workers):
+            raise RuntimeError(f"The vLLM worker loaded a different model class than {architecture}")
+        report[section]["vllm_model_class"] = workers[0]["model_class"]
+        report[section]["vllm_backbone_class"] = workers[0]["backbone_class"]
         if args.compile_cudagraph:
             counters = [worker["compilation_counter"] for worker in workers]
             for counter in counters:
@@ -644,6 +677,7 @@ def main():
         if args.fused_dense_int8:
             dense_before = engine.model_runner.model.dense_int8_stats()
         cache_usage.peak_fraction = None
+        cache_usage.preemptions = None
         print(f"Measuring trial {index}/{args.repeat}", flush=True)
         with VramSampler(gpu_id) as vram:
             timings, elapsed = run_batch(engine, prompts, measured_params)
